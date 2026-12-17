@@ -33,3 +33,7 @@ Por seguridad, los servidores MCP solo se pueden añadir o cambiar desde el prop
 - **PC (Chrome o Edge):** «Instalar la app» en la barra lateral.
 
 Para publicarla: Settings → Pages → «Deploy from a branch» → `main` y `/ (root)`.
+
+## Diseño
+
+La interfaz copia el diseño de [Llama Chat](https://github.com/ggml-org/llama.cpp/tree/master/ui/apps/chat), el chat de llama.cpp (licencia MIT): barra lateral, caja de mensaje de cristal mate, hojas de ajustes y los mismos colores en claro y oscuro. Usa sus letras Llama Sans y Llama Mono (basadas en Geist, licencia SIL OFL; ver `fonts/OFL.txt`).

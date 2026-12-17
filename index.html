@@ -630,7 +630,7 @@ Escribe como una persona, no como una IA:
 - Ajusta la extensión a lo que pide cada ejercicio: si pide una palabra, una palabra; si pide una redacción, una redacción completa.
 - No digas que eres una IA ni comentes lo que haces. Si algo no se lee bien, resuélvelo de la forma más razonable sin comentarlo.`;
 function apiMessages(live){const hw=CUR&&CUR.hw,sys=[`Hoy es ${new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} y son las ${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}.`,hw?HW_GUIDE:'Responde en el idioma del usuario. Usa Markdown cuando ayude (listas, tablas, código) y LaTeX entre $…$ para fórmulas.',
-    (SET.web?(hw?'Si necesitas comprobar un dato, puedes usar buscar_en_internet, pero no pongas enlaces ni fuentes en la respuesta.':'Si te preguntan algo actual o que no sepas seguro, usa buscar_en_internet y, si hace falta, leer_pagina; después cita las fuentes con enlaces.'):''),SET.sys].filter(Boolean).join('\n');
+    (SET.web&&!isLocal($('#modelSel').value)?(hw?'Si necesitas comprobar un dato, puedes usar buscar_en_internet, pero no pongas enlaces ni fuentes en la respuesta.':'Si te preguntan algo actual o que no sepas seguro, usa buscar_en_internet y, si hace falta, leer_pagina; después cita las fuentes con enlaces.'):''),SET.sys].filter(Boolean).join('\n');
   const out=[{role:'system',content:sys}];
   for(const m of CUR.messages){if(m.role==='user'){let text=m.content||(hw?'Resuelve todos los ejercicios.':'');for(const f of m.files||[])text+=`\n\n[Archivo «${f.name}»]\n${f.text}`;
       if(msgImgs(m).length&&!NOIMG)out.push({role:'user',content:[{type:'text',text:text||'Mira la imagen.'},...msgImgs(m).map(u=>({type:'image_url',image_url:{url:u}}))]});else out.push({role:'user',content:text})}
@@ -645,7 +645,7 @@ async function* sseChunks(r){const rd=r.body.getReader(),dec=new TextDecoder();l
 /* ---------- modelos en este mismo dispositivo (llama.cpp en el navegador con wllama: WebGPU o, si no hay, CPU) ---------- */
 const WL='https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/';
 const LOCALM=[
-  {id:'local:qwen3.5-2b',name:'Qwen3.5 2B',repo:'unsloth/Qwen3.5-2B-GGUF',file:'Qwen3.5-2B-Q4_K_M.gguf',mb:1281,ram:'unos 2 GB de RAM',desc:'El más listo para todo'},
+  {id:'local:qwen3.5-2b',name:'Qwen3.5 2B',repo:'unsloth/Qwen3.5-2B-GGUF',file:'Qwen3.5-2B-Q4_K_M.gguf',mmproj:'mmproj-F16.gguf',mmMb:668,mb:1281,ram:'unos 2 GB de RAM (2,5 GB con fotos)',desc:'El más listo para todo y lee fotos (la primera foto descarga 670 MB más)',vision:true},
   {id:'local:qwen2.5-1.5b',name:'Qwen2.5 1.5B',repo:'Qwen/Qwen2.5-1.5B-Instruct-GGUF',file:'qwen2.5-1.5b-instruct-q4_k_m.gguf',mb:1117,ram:'unos 1,6 GB de RAM',desc:'Equilibrado'},
   {id:'local:qwen2.5-math-1.5b',name:'Qwen2.5 Math 1.5B',repo:'bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF',file:'Qwen2.5-Math-1.5B-Instruct-Q4_K_M.gguf',mb:986,ram:'unos 1,5 GB de RAM',desc:'Matemáticas: resuelve paso a paso, rápido',math:1},
   {id:'local:deepscaler-1.5b',name:'DeepScaleR 1.5B',repo:'bartowski/agentica-org_DeepScaleR-1.5B-Preview-GGUF',file:'agentica-org_DeepScaleR-1.5B-Preview-Q4_K_M.gguf',mb:1117,ram:'unos 1,6 GB de RAM',desc:'Matemáticas difíciles: piensa mucho antes de responder (más lento)',math:1,think:1}];
@@ -654,19 +654,19 @@ const LOC={w:null,id:null,lib:null,cdn:null,cached:new Set()};
 const fmtMB=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':Math.round(b/1e6)+' MB';
 async function wlLib(){if(!LOC.lib){LOC.lib=await import(WL+'esm/index.js');LOC.cdn=(await import(WL+'esm/wasm-from-cdn.js')).default}return LOC.lib}
 const newWl=()=>new LOC.lib.Wllama(LOC.cdn,{logger:LOC.lib.LoggerWithoutDebug,suppressNativeLog:true,parallelDownloads:3});
-async function localEngine(id,msg,signal){const L=LOCALM.find(m=>m.id===id);if(!L)throw Object.assign(new Error('Ese modelo no existe.'),{shown:1});
-  if(LOC.id===id&&LOC.w)return LOC.w;
+async function localEngine(id,msg,signal,vis){const L=LOCALM.find(m=>m.id===id);if(!L)throw Object.assign(new Error('Ese modelo no existe.'),{shown:1});
+  vis=!!(vis&&L.mmproj);if(LOC.id===id&&LOC.w&&(LOC.vis||!vis))return LOC.w;
   if(LOC.w){try{await LOC.w.exit()}catch(e){}LOC.w=null;LOC.id=null}
   msg.loading={t:'Preparando el modelo de este dispositivo…'};renderLive();
   await wlLib();const w=newWl();let total=0;
-  await w.loadModelFromHF({repo:L.repo,file:L.file,...(L.mmproj?{mmprojFile:L.mmproj}:{})},{n_ctx:8192,image_max_tokens:256,signal,progressCallback:({loaded,total:t})=>{total=t;msg.loading=loaded<t?{p:loaded/t,t:`Descargando ${L.name}: ${fmtMB(loaded)} de ${fmtMB(t)}. Solo la primera vez; después funciona sin internet.`}:{t:`Cargando ${L.name} en este dispositivo…`};renderLive()}});
-  LOC.w=w;LOC.id=id;LOC.cached.add(L.file);return w}
+  await w.loadModelFromHF({repo:L.repo,file:L.file,...(vis?{mmprojFile:L.mmproj}:{})},{n_ctx:8192,image_max_tokens:256,signal,progressCallback:({loaded,total:t})=>{total=t;msg.loading=loaded<t?{p:loaded/t,t:`Descargando ${L.name}${vis?' con la parte que ve fotos':''}: ${fmtMB(loaded)} de ${fmtMB(t)}. Solo la primera vez; después funciona sin internet.`}:{t:`Cargando ${L.name} en este dispositivo…`};renderLive()}});
+  LOC.w=w;LOC.id=id;LOC.vis=vis;LOC.cached.add(L.file);return w}
 const b64buf=u=>{const s=atob(String(u).split(',')[1]||''),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
-async function localStream(id,body,signal,msg){const L=LOCALM.find(m=>m.id===id),w=await localEngine(id,msg,signal);delete msg.loading;renderLive();let dropped=false;
+async function localStream(id,body,signal,msg){const L=LOCALM.find(m=>m.id===id),hasImg=body.messages.some(m=>Array.isArray(m.content)&&m.content.some(p=>p.type==='image_url')),w=await localEngine(id,msg,signal,hasImg);delete msg.loading;renderLive();let dropped=false;
   const messages=body.messages.map(m=>{if(!Array.isArray(m.content))return m.role==='assistant'&&m.tool_calls&&!m.tool_calls.length?{role:'assistant',content:m.content||''}:m;
     const parts=[];for(const p of m.content){if(p.type==='text')parts.push(p);else if(p.type==='image_url'){if(L.vision)parts.push({type:'image',data:b64buf(p.image_url.url)});else dropped=true}}
     return parts.length===1&&parts[0].type==='text'?{role:m.role,content:parts[0].text}:{role:m.role,content:parts}});
-  if(dropped&&!msg.note)msg.note=`${L.name} no ve imágenes: he usado solo el texto. Para fotos, usa un modelo de tu PC.`;
+  if(dropped&&!msg.note)msg.note=`${L.name} no ve imágenes: he usado solo el texto. Para fotos, elige Qwen3.5 2B.`;
   if(L.math){const add='Resuelve paso a paso y pon el resultado final dentro de \\boxed{}. Responde en el idioma del usuario.';const sys=messages.find(m=>m.role==='system');if(sys)sys.content+='\n'+add;else messages.unshift({role:'system',content:add});const lu=[...messages].reverse().find(m=>m.role==='user');if(lu&&typeof lu.content==='string'&&/[áéíóúñ¿¡]|\b(el|la|que|de|y|cuánto|resuelve|calcula)\b/i.test(lu.content))lu.content+='\n\nEscribe toda la explicación en español.'}
   return w.createChatCompletion({messages,stream:true,temperature:L.math?(L.think?.6:.3):body.temperature,...(body.max_tokens?{max_tokens:body.max_tokens}:{}),...(body.tools?{tools:body.tools}:{}),abortSignal:signal,chat_template_kwargs:{enable_thinking:false}})}
 function localErr(e){const m=String(e&&e.message||e);

@@ -40,7 +40,7 @@ Además de tu IA del PC, el chat puede usar un modelo pequeño que funciona dent
 
 | Modelo | Descarga | RAM | |
 |---|---|---|---|
-| Qwen3.5 2B | 1,3 GB | unos 2 GB | el más listo para todo |
+| Qwen3.5 2B | 1,3 GB (+0,7 GB la primera vez que mandas una foto) | unos 2 GB (2,5 GB con fotos) | el más listo para todo y lee fotos |
 | Qwen2.5 1.5B | 1,1 GB | unos 1,6 GB | equilibrado |
 | Qwen2.5 Math 1.5B | 1,0 GB | unos 1,5 GB | matemáticas paso a paso, rápido (suele explicar en inglés) |
 | DeepScaleR 1.5B | 1,1 GB | unos 1,6 GB | matemáticas difíciles: piensa antes de responder, más lento |

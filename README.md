@@ -9,6 +9,7 @@ Chat con tu IA local (Ollama o llama.cpp), al estilo del de llama.cpp. Se instal
 - Conversaciones guardadas en el dispositivo: renombrar, borrar, editar un mensaje, volver a generar, copiar, exportar e importar.
 - Respuestas en directo con Markdown, tablas, código con colores y fórmulas (LaTeX). Muestra el razonamiento de los modelos que piensan.
 - Adjuntar fotos (si el modelo ve imágenes), PDF y archivos de texto; también pegando o arrastrando.
+- Botón **Deberes**: sube el PDF o la foto de los ejercicios y tu IA los resuelve como los escribiría un alumno: sin negritas, títulos, listas innecesarias ni frases de IA, sin copiar los enunciados (solo el número del ejercicio). Se activa solo al adjuntar un PDF. Tu IA recibe el texto del PDF y también sus páginas como imagen (hasta 6), así lee los PDF escaneados y los dibujos.
 - Herramientas: buscar en internet, leer páginas, calculadora y fecha.
 - **MCP**: usa los servidores MCP que tengas configurados en tu PC (locales o remotos) como herramientas del modelo.
 - Respeta la cola de turnos: si hay gente delante, lo dice.

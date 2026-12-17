@@ -34,19 +34,6 @@ Por seguridad, los servidores MCP solo se pueden añadir o cambiar desde el prop
 
 Para publicarla: Settings → Pages → «Deploy from a branch» → `main` y `/ (root)`.
 
-## Modelos en este dispositivo
-
-Además de tu IA del PC, el chat puede usar un modelo pequeño que funciona dentro del propio navegador, sin PC y, tras descargarlo una vez, sin internet. Se eligen en el selector de modelo, en «En este dispositivo»:
-
-| Modelo | Descarga | RAM | |
-|---|---|---|---|
-| Qwen3.5 2B | 1,3 GB (+0,7 GB la primera vez que mandas una foto) | unos 2 GB (2,5 GB con fotos) | el más listo para todo y lee fotos |
-| Qwen2.5 1.5B | 1,1 GB | unos 1,6 GB | equilibrado |
-| Qwen2.5 Math 1.5B | 1,0 GB | unos 1,5 GB | matemáticas paso a paso, rápido (suele explicar en inglés) |
-| DeepScaleR 1.5B | 1,1 GB | unos 1,6 GB | matemáticas difíciles: piensa antes de responder, más lento |
-
-Funcionan con [wllama](https://github.com/ngxson/wllama) (llama.cpp en WebAssembly): usan la GPU con WebGPU (Chrome, Edge, Safari reciente) y, si no hay, el procesador. Los modelos se guardan en el navegador; en Ajustes se pueden borrar. No usan herramientas (buscar en internet, MCP): eso necesita tu PC.
-
 ## Diseño
 
 La interfaz copia el diseño de [Llama Chat](https://github.com/ggml-org/llama.cpp/tree/master/ui/apps/chat), el chat de llama.cpp (licencia MIT): barra lateral, caja de mensaje de cristal mate, hojas de ajustes y los mismos colores en claro y oscuro. Usa sus letras Llama Sans y Llama Mono (basadas en Geist, licencia SIL OFL; ver `fonts/OFL.txt`).

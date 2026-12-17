@@ -142,7 +142,6 @@ details.tool pre{white-space:pre-wrap;margin:6px 0;font:13px/19px var(--mono);ba
 .acts .ib svg{width:16px;height:16px}
 .acts .ib+.ib{margin-left:6px}
 .note{font-size:14px;line-height:20px;color:var(--mut)}
-.bar{height:4px;border-radius:4px;background:var(--muted-s);overflow:hidden;margin:-4px 0 14px;max-width:360px}.bar i{display:block;height:100%;background:var(--fg);border-radius:4px;transition:width .2s}
 .qstat{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:14px;margin:0 0 12px}
 .err{color:var(--danger);font-size:14px;line-height:20px;border-radius:12px;padding:10px 14px;background:color-mix(in oklab,var(--danger) 9%,var(--page));box-shadow:0 0 0 1px color-mix(in oklab,var(--danger) 30%,var(--line))}
 .cursor>:last-child::after,.cursor:empty::after{content:"";display:inline-block;width:8px;height:8px;margin-left:4px;border-radius:50%;background:var(--fg);vertical-align:middle;animation:bl 1s ease-in-out infinite}
@@ -179,7 +178,6 @@ details.tool pre{white-space:pre-wrap;margin:6px 0;font:13px/19px var(--mono);ba
 #mName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mb{font-size:12px;line-height:16px;padding:1px 6px;border-radius:6px;background:light-dark(oklch(0% 0 0/.08),oklch(100% 0 0/.1));box-shadow:0 0 0 1px var(--ring);flex:none}
 .mb:empty{display:none}
-.mpill.loc::before{content:"";width:14px;height:14px;flex:none;background:var(--mut);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='6' y='2' width='12' height='20' rx='2.5'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='6' y='2' width='12' height='20' rx='2.5'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E") center/contain no-repeat}
 #modelSel{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
 /* aro de conexión dentro de la caja (escritorio) */
 .ring{display:none;width:32px;height:32px;align-items:center;justify-content:center;border-radius:999px}
@@ -396,10 +394,6 @@ textarea.fld{min-height:140px;resize:vertical;line-height:24px}
       <label class="rw"><span class="rb"><span class="lb">Largo máximo</span><select class="fi" id="sMax" style="width:auto"><option value="0">Sin límite</option><option value="1024">Corto</option><option value="4096">Normal</option><option value="16384">Largo</option></select></span></label>
     </div>
 
-    <div class="gt">Modelos en este dispositivo</div>
-    <div class="grp" id="locList"></div>
-    <div class="gc">Funcionan sin tu PC y sin internet (después de descargarlos una vez). Van más rápido en navegadores con WebGPU, como Chrome. Necesitan menos de 3 GB de RAM.</div>
-
     <div class="gt">Mensaje de sistema</div>
     <div class="grp"><textarea class="ta" id="sSys" placeholder="Por ejemplo: responde corto y en español."></textarea></div>
     <div class="gc">Las instrucciones con las que empieza cada conversación.</div>
@@ -510,9 +504,8 @@ function msgHtml(m,i,live){
   let h=`<div class="m ai" data-i="${i}">`;
   if(th&&SET.think)h+=`<details class="think"><summary>${live&&(open||!main)?'<span class="shimmer">Razonando…</span>':'Razonamiento'}</summary><div>${esc(th)}</div></details>`;
   for(const tc of m.tools||[])h+=toolHtml(tc);
-  if(m.loading)h+=`<div class="qstat"><span class="spin"></span><span>${esc(m.loading.t)}</span></div>${m.loading.p!=null?`<div class="bar"><i style="width:${Math.round(m.loading.p*100)}%"></i></div>`:''}`;
   if(m.queue)h+=`<div class="qstat"><span class="spin"></span>${m.queue===1?'Eres el siguiente en la cola de tu IA…':`En la cola de tu IA: hay ${m.queue-1} ${m.queue===2?'persona':'personas'} delante…`}</div>`;
-  h+=`<div class="b md${live?' cursor':''}">${main?(m.hw?`<p class="plain">${esc(main)}</p>`:md(main)):(live&&!th&&!(m.tools||[]).length&&!m.queue&&!m.loading?'<span class="shimmer">Procesando…</span>':'')}</div>`;
+  h+=`<div class="b md${live?' cursor':''}">${main?(m.hw?`<p class="plain">${esc(main)}</p>`:md(main)):(live&&!th&&!(m.tools||[]).length&&!m.queue?'<span class="shimmer">Procesando…</span>':'')}</div>`;
   if(m.note)h+=`<p class="note">${esc(m.note)}</p>`;
   if(m.error)h+=`<div class="err">${esc(m.error)}</div>`;
   if(!live&&m.stats){const st=m.stats;h+=`<div class="stats"><span title="Tokens generados">${ICON.tok}${st.n} tokens</span><span title="Tiempo">${ICON.clock}${st.s.toFixed(1)}s</span>${st.tps?`<span title="Velocidad">${ICON.gauge}${st.tps.toFixed(2)} tk/s</span>`:''}</div>`}
@@ -573,8 +566,8 @@ const tgl=(id,key)=>{const b=$(id);b.setAttribute('aria-pressed',SET[key]);b.onc
 function hwSync(){$('#tgHw').setAttribute('aria-pressed',!!(CUR&&CUR.hw));$('#hwChip').hidden=!(CUR&&CUR.hw);if(CUR&&!CUR.messages.length)renderMsgs();$('#inp').placeholder=CUR&&CUR.hw?'Sube el PDF o la foto de los ejercicios (o escríbelos)…':'Escribe un mensaje…'}
 $('#hwChip').onclick=()=>$('#tgHw').click();
 $('#tgHw').onclick=async()=>{if(!CUR)openConv(newConv());CUR.hw=!CUR.hw;hwSync();if(CUR.hw)toast('Modo deberes: resuelve los ejercicios como un alumno, sin negritas ni formato de IA.',3500);if(CUR.messages.length)await save()};
-async function save(){if(!CUR)return;CUR.updated=Date.now();if(!CONVS.includes(CUR))CONVS.unshift(CUR);CONVS.sort((a,b)=>b.updated-a.updated);const plain=JSON.parse(JSON.stringify(CUR,(k,v)=>k==='queue'||k==='loading'?undefined:v));await DB.put(plain);renderSide()}
-async function send(){const t=inp.value.trim();if((!t&&!ATT.length)||BUSY)return;if(!base()&&!isLocal($('#modelSel').value)){openSettings();toast('Pon la URL y la clave de tu IA, o elige un modelo «En este dispositivo».',4000);return}
+async function save(){if(!CUR)return;CUR.updated=Date.now();if(!CONVS.includes(CUR))CONVS.unshift(CUR);CONVS.sort((a,b)=>b.updated-a.updated);const plain=JSON.parse(JSON.stringify(CUR,(k,v)=>k==='queue'?undefined:v));await DB.put(plain);renderSide()}
+async function send(){const t=inp.value.trim();if((!t&&!ATT.length)||BUSY)return;if(!base()){openSettings();toast('Pon primero la URL y la clave de tu IA.');return}
   if(!CUR)CUR=newConv();const m={role:'user',content:t,images:ATT.filter(a=>a.kind==='img').map(a=>a.data),files:ATT.filter(a=>a.kind==='file').map(a=>({name:a.name,text:a.text})),pdfImgs:ATT.flatMap(a=>a.pages||[])};
   CUR.messages.push(m);if(CUR.title==='Nueva conversación')CUR.title=(t||m.files[0]?.name||'Imagen').replace(/\s+/g,' ').slice(0,60);
   inp.value='';ATT=[];renderAtt();autosize();await save();renderMsgs();generate()}
@@ -585,25 +578,22 @@ async function loadModels(){const b=base();if(!b){$('#dot').className='dot';fill
   for(const p of['/v1/models','/api/tags']){try{const r=await fetch(b+p,{headers:headers(false)});if(!r.ok){if(r.status===401||r.status===403||r.status===429){$('#dot').className='dot bad';$('#dot').title=netErr(null,r,'');return}continue}const j=await r.json();
     MODELS=(j.data||j.models||[]).map(m=>m.id||m.name||m.model).filter(Boolean);$('#dot').className='dot ok';$('#dot').title='Conectado con tu IA';fillModels();return}catch(e){}}
   $('#dot').className='dot bad';$('#dot').title='Sin conexión con tu IA';fillModels()}
-function fillModels(){const s=$('#modelSel');let cur=SET.model||conn().model||MODELS[0]||LOCALM[0].id;if(isLocal(cur)&&!LOCALM.some(m=>m.id===cur))cur=LOCALM[0].id;
-  const rem=MODELS.includes(cur)||isLocal(cur)?MODELS:[cur,...MODELS];
-  s.innerHTML=(rem.length?`<optgroup label="Tu PC">${rem.map(m=>`<option value="${esc(m)}"${m===cur?' selected':''}>${esc(m)}</option>`).join('')}</optgroup>`:'')+`<optgroup label="En este dispositivo">${LOCALM.map(m=>`<option value="${m.id}"${m.id===cur?' selected':''}>${esc(m.name)} · ${fmtMB(m.mb*1e6)}${LOC.cached.has(m.file)?' · descargado':''}</option>`).join('')}</optgroup>`;
-  s.hidden=false;pillSync()}
-function pillSync(){const v=$('#modelSel').value||'';const L=LOCALM.find(m=>m.id===v);$('#mPill').classList.toggle('loc',!!L);$('#mPill').title=L?`${L.name}: funciona en este dispositivo (${L.ram})`:'Modelo de tu PC';if(L){const sz=L.name.split(' ').pop();$('#mName').textContent=L.name.replace(' '+sz,'');$('#mBadge').textContent=sz;return}const nm=v.replace(/^.*[\\/]/,'').replace(/\.gguf$/i,'');const sz=(nm.match(/(?:^|[-_:.])(\d+(?:\.\d+)?[bm])(?=$|[-_:.])/i)||[])[1]||'';$('#mName').textContent=nm?nm.replace(new RegExp('[-_:.]?'+sz.replace('.','\\.')+'(?=$|[-_:.])','i'),'').replace(/[-_:]+$/,'')||nm:'Sin modelo';$('#mBadge').textContent=sz.toUpperCase()}
+function fillModels(){const s=$('#modelSel'),cur=SET.model||conn().model||MODELS[0]||'';const ms=MODELS.includes(cur)||!cur?MODELS:[cur,...MODELS];s.innerHTML=ms.length?ms.map(m=>`<option${m===cur?' selected':''}>${esc(m)}</option>`).join(''):'<option value="">Sin modelos</option>';s.hidden=false;pillSync()}
+function pillSync(){const v=$('#modelSel').value||'';const nm=v.replace(/^.*[\\/]/,'').replace(/\.gguf$/i,'');const sz=(nm.match(/(?:^|[-_:.])(\d+(?:\.\d+)?[bm])(?=$|[-_:.])/i)||[])[1]||'';$('#mName').textContent=nm?nm.replace(new RegExp('[-_:.]?'+sz.replace('.','\\.')+'(?=$|[-_:.])','i'),'').replace(/[-_:]+$/,'')||nm:'Sin modelo';$('#mBadge').textContent=sz.toUpperCase()}
 $('#modelSel').onchange=e=>{SET.model=e.target.value;saveSet();pillSync()};
 
 /* ---------- herramientas ---------- */
 let MCP={servers:[],local:false},TOOLMAP={},LOCALB='';const LOCAL='http://127.0.0.1:8787';
 /* en el PC, la puerta también contesta en 127.0.0.1: solo desde ahí se pueden cambiar los servidores MCP */
 async function tryLocal(){if(LOCALB)return LOCALB;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),1500);const r=await fetch(LOCAL+'/scrito/mcp',{headers:headers(false),signal:ac.signal});clearTimeout(tm);if(r.ok){const j=await r.json();if(j.local){LOCALB=LOCAL;return LOCALB}}}catch(e){}return''}
-async function loadMcp(){if(!base()){MCP={servers:[],local:false,err:'Conecta tu PC (URL y clave arriba) para usar MCP, buscar en internet y leer páginas.'};renderMcp();return}try{const r=await fetch(base()+'/scrito/mcp',{headers:headers(false)});if(r.ok){MCP=await r.json();if(!MCP.local&&await tryLocal())MCP.local=true;renderMcp()}else{MCP={servers:[],local:false,err:r.status===404?'Tu .bat es antiguo: vuelve a descargarlo para usar MCP, buscar en internet y leer páginas.':netErr(null,r,'')};renderMcp()}}catch(e){MCP={servers:[],local:false,err:netErr(e)};renderMcp()}}
+async function loadMcp(){if(!base())return;try{const r=await fetch(base()+'/scrito/mcp',{headers:headers(false)});if(r.ok){MCP=await r.json();if(!MCP.local&&await tryLocal())MCP.local=true;renderMcp()}else{MCP={servers:[],local:false,err:r.status===404?'Tu .bat es antiguo: vuelve a descargarlo para usar MCP, buscar en internet y leer páginas.':netErr(null,r,'')};renderMcp()}}catch(e){MCP={servers:[],local:false,err:netErr(e)};renderMcp()}}
 const BUILTIN=[
   {type:'function',function:{name:'buscar_en_internet',description:'Busca en internet (DuckDuckGo). Úsala para cualquier dato actual, noticias, precios, tiempo, o cosas que no sepas seguro. Devuelve títulos, enlaces y resúmenes.',parameters:{type:'object',properties:{query:{type:'string',description:'Lo que hay que buscar'},n:{type:'integer',description:'Cuántos resultados (1-10)'}},required:['query']}},web:1},
   {type:'function',function:{name:'leer_pagina',description:'Lee el texto de una página web a partir de su enlace (por ejemplo uno de los resultados de la búsqueda).',parameters:{type:'object',properties:{url:{type:'string',description:'Enlace completo, con https://'}},required:['url']}},web:1},
   {type:'function',function:{name:'calcular',description:'Calcula una expresión matemática exacta (+ - * / ^ %, paréntesis, sqrt, sin, cos, tan, log, ln, abs, round, pi, e).',parameters:{type:'object',properties:{expresion:{type:'string'}},required:['expresion']}}},
   {type:'function',function:{name:'fecha_y_hora',description:'Devuelve la fecha y la hora actuales del usuario.',parameters:{type:'object',properties:{}}}}];
-function toolList(){TOOLMAP={};const out=[];for(const t of BUILTIN){if(t.web&&(!SET.web||!base()))continue;out.push({type:'function',function:t.function})}
-  if(SET.mcp&&base())for(const s of MCP.servers||[]){if(s.status!=='listo'||SET.mcpOff.includes(s.name))continue;for(const t of s.tools){let n=('mcp_'+s.name+'_'+t.name).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,64);TOOLMAP[n]={server:s.name,tool:t.name,label:s.name+' · '+t.name};out.push({type:'function',function:{name:n,description:(t.description||t.name).slice(0,1000),parameters:t.inputSchema&&t.inputSchema.type?t.inputSchema:{type:'object',properties:{}}}})}}
+function toolList(){TOOLMAP={};const out=[];for(const t of BUILTIN){if(t.web&&!SET.web)continue;out.push({type:'function',function:t.function})}
+  if(SET.mcp)for(const s of MCP.servers||[]){if(s.status!=='listo'||SET.mcpOff.includes(s.name))continue;for(const t of s.tools){let n=('mcp_'+s.name+'_'+t.name).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,64);TOOLMAP[n]={server:s.name,tool:t.name,label:s.name+' · '+t.name};out.push({type:'function',function:{name:n,description:(t.description||t.name).slice(0,1000),parameters:t.inputSchema&&t.inputSchema.type?t.inputSchema:{type:'object',properties:{}}}})}}
   return out}
 function calc(expr){const s=String(expr).replace(/\s+/g,'').replace(/,/g,'.').replace(/\^/g,'**').replace(/π/g,'pi');if(!/^[0-9.+\-*/%()a-z]*$/i.test(s))throw new Error('Expresión no válida');
   const ok=new Set(['sqrt','sin','cos','tan','log','ln','abs','round','floor','ceil','pi','e','pow','min','max','exp','asin','acos','atan']);for(const w of s.match(/[a-z]+/gi)||[])if(!ok.has(w.toLowerCase()))throw new Error('No sé qué es '+w);
@@ -629,8 +619,8 @@ Escribe como una persona, no como una IA:
 - En matemáticas escribe las operaciones en texto normal, como en el cuaderno (3/4 + 1/2 = 5/4, raíz de 81 = 9, 2x = 10, x = 5), con los pasos que pondría un alumno, ni más ni menos.
 - Ajusta la extensión a lo que pide cada ejercicio: si pide una palabra, una palabra; si pide una redacción, una redacción completa.
 - No digas que eres una IA ni comentes lo que haces. Si algo no se lee bien, resuélvelo de la forma más razonable sin comentarlo.`;
-function apiMessages(live){const hw=CUR&&CUR.hw,sys=[`Hoy es ${new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} y son las ${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}.`,hw?HW_GUIDE:'Responde en el idioma del usuario. Usa Markdown cuando ayude (listas, tablas, código) y LaTeX entre $…$ para fórmulas.',
-    (SET.web&&!isLocal($('#modelSel').value)?(hw?'Si necesitas comprobar un dato, puedes usar buscar_en_internet, pero no pongas enlaces ni fuentes en la respuesta.':'Si te preguntan algo actual o que no sepas seguro, usa buscar_en_internet y, si hace falta, leer_pagina; después cita las fuentes con enlaces.'):''),SET.sys].filter(Boolean).join('\n');
+function apiMessages(live){const hw=CUR&&CUR.hw,sys=[`Hoy es ${new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}.`,hw?HW_GUIDE:'Responde en el idioma del usuario. Usa Markdown cuando ayude (listas, tablas, código) y LaTeX entre $…$ para fórmulas.',
+    (SET.web?(hw?'Si necesitas comprobar un dato, puedes usar buscar_en_internet, pero no pongas enlaces ni fuentes en la respuesta.':'Si te preguntan algo actual o que no sepas seguro, usa buscar_en_internet y, si hace falta, leer_pagina; después cita las fuentes con enlaces.'):''),SET.sys].filter(Boolean).join('\n');
   const out=[{role:'system',content:sys}];
   for(const m of CUR.messages){if(m.role==='user'){let text=m.content||(hw?'Resuelve todos los ejercicios.':'');for(const f of m.files||[])text+=`\n\n[Archivo «${f.name}»]\n${f.text}`;
       if(msgImgs(m).length&&!NOIMG)out.push({role:'user',content:[{type:'text',text:text||'Mira la imagen.'},...msgImgs(m).map(u=>({type:'image_url',image_url:{url:u}}))]});else out.push({role:'user',content:text})}
@@ -638,58 +628,18 @@ function apiMessages(live){const hw=CUR&&CUR.hw,sys=[`Hoy es ${new Date().toLoca
       if(m===live)continue;const t=splitThink(m.content).main;if(t||!(m.rounds||[]).length)out.push({role:'assistant',content:t})}}
   return out}
 let NOTOOLS=false,NOIMG=false;
-async function* sseChunks(r){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
-  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
-    while((i=buf.indexOf('\n'))>=0){let ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln)continue;if(ln.startsWith('data:'))ln=ln.slice(5).trim();if(ln==='[DONE]')continue;let j;try{j=JSON.parse(ln)}catch(e){continue}yield j}}}
-
-/* ---------- modelos en este mismo dispositivo (llama.cpp en el navegador con wllama: WebGPU o, si no hay, CPU) ---------- */
-const WL='https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/';
-const LOCALM=[
-  {id:'local:qwen3.5-2b',name:'Qwen3.5 2B',repo:'unsloth/Qwen3.5-2B-GGUF',file:'Qwen3.5-2B-Q4_K_M.gguf',mmproj:'mmproj-F16.gguf',mmMb:668,mb:1281,ram:'unos 2 GB de RAM (2,5 GB con fotos)',desc:'El más listo para todo y lee fotos (la primera foto descarga 670 MB más)',vision:true},
-  {id:'local:qwen2.5-1.5b',name:'Qwen2.5 1.5B',repo:'Qwen/Qwen2.5-1.5B-Instruct-GGUF',file:'qwen2.5-1.5b-instruct-q4_k_m.gguf',mb:1117,ram:'unos 1,6 GB de RAM',desc:'Equilibrado'},
-  {id:'local:qwen2.5-math-1.5b',name:'Qwen2.5 Math 1.5B',repo:'bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF',file:'Qwen2.5-Math-1.5B-Instruct-Q4_K_M.gguf',mb:986,ram:'unos 1,5 GB de RAM',desc:'Matemáticas: resuelve paso a paso, rápido',math:1},
-  {id:'local:deepscaler-1.5b',name:'DeepScaleR 1.5B',repo:'bartowski/agentica-org_DeepScaleR-1.5B-Preview-GGUF',file:'agentica-org_DeepScaleR-1.5B-Preview-Q4_K_M.gguf',mb:1117,ram:'unos 1,6 GB de RAM',desc:'Matemáticas difíciles: piensa mucho antes de responder (más lento)',math:1,think:1}];
-const isLocal=id=>String(id||'').startsWith('local:');
-const LOC={w:null,id:null,lib:null,cdn:null,cached:new Set()};
-const fmtMB=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':Math.round(b/1e6)+' MB';
-async function wlLib(){if(!LOC.lib){LOC.lib=await import(WL+'esm/index.js');LOC.cdn=(await import(WL+'esm/wasm-from-cdn.js')).default}return LOC.lib}
-const newWl=()=>new LOC.lib.Wllama(LOC.cdn,{logger:LOC.lib.LoggerWithoutDebug,suppressNativeLog:true,parallelDownloads:3});
-async function localEngine(id,msg,signal,vis){const L=LOCALM.find(m=>m.id===id);if(!L)throw Object.assign(new Error('Ese modelo no existe.'),{shown:1});
-  vis=!!(vis&&L.mmproj);if(LOC.id===id&&LOC.w&&(LOC.vis||!vis))return LOC.w;
-  if(LOC.w){try{await LOC.w.exit()}catch(e){}LOC.w=null;LOC.id=null}
-  msg.loading={t:'Preparando el modelo de este dispositivo…'};renderLive();
-  await wlLib();const w=newWl();let total=0;
-  await w.loadModelFromHF({repo:L.repo,file:L.file,...(vis?{mmprojFile:L.mmproj}:{})},{n_ctx:8192,image_max_tokens:256,signal,progressCallback:({loaded,total:t})=>{total=t;msg.loading=loaded<t?{p:loaded/t,t:`Descargando ${L.name}${vis?' con la parte que ve fotos':''}: ${fmtMB(loaded)} de ${fmtMB(t)}. Solo la primera vez; después funciona sin internet.`}:{t:`Cargando ${L.name} en este dispositivo…`};renderLive()}});
-  LOC.w=w;LOC.id=id;LOC.vis=vis;LOC.cached.add(L.file);return w}
-const b64buf=u=>{const s=atob(String(u).split(',')[1]||''),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
-async function localStream(id,body,signal,msg){const L=LOCALM.find(m=>m.id===id),hasImg=body.messages.some(m=>Array.isArray(m.content)&&m.content.some(p=>p.type==='image_url')),w=await localEngine(id,msg,signal,hasImg);delete msg.loading;renderLive();let dropped=false;
-  const messages=body.messages.map(m=>{if(!Array.isArray(m.content))return m.role==='assistant'&&m.tool_calls&&!m.tool_calls.length?{role:'assistant',content:m.content||''}:m;
-    const parts=[];for(const p of m.content){if(p.type==='text')parts.push(p);else if(p.type==='image_url'){if(L.vision)parts.push({type:'image',data:b64buf(p.image_url.url)});else dropped=true}}
-    return parts.length===1&&parts[0].type==='text'?{role:m.role,content:parts[0].text}:{role:m.role,content:parts}});
-  if(dropped&&!msg.note)msg.note=`${L.name} no ve imágenes: he usado solo el texto. Para fotos, elige Qwen3.5 2B.`;
-  if(L.math){const add='Resuelve paso a paso y pon el resultado final dentro de \\boxed{}. Responde en el idioma del usuario.';const sys=messages.find(m=>m.role==='system');if(sys)sys.content+='\n'+add;else messages.unshift({role:'system',content:add});const lu=[...messages].reverse().find(m=>m.role==='user');if(lu&&typeof lu.content==='string'&&/[áéíóúñ¿¡]|\b(el|la|que|de|y|cuánto|resuelve|calcula)\b/i.test(lu.content))lu.content+='\n\nEscribe toda la explicación en español.'}
-  return w.createChatCompletion({messages,stream:true,temperature:L.math?(L.think?.6:.3):body.temperature,...(body.max_tokens?{max_tokens:body.max_tokens}:{}),...(body.tools?{tools:body.tools}:{}),abortSignal:signal,chat_template_kwargs:{enable_thinking:false}})}
-function localErr(e){const m=String(e&&e.message||e);
-  if(/kv_cache_full|context|n_ctx/i.test(m+(e&&e.type||'')))return'La conversación ya es demasiado larga para el modelo de este dispositivo. Empieza una nueva.';
-  if(/memory|OOM|allocate|RangeError/i.test(m))return'Este dispositivo no tiene memoria suficiente para ese modelo. Prueba con uno más pequeño (Qwen2.5 Math 1.5B o Qwen2.5 1.5B).';
-  if(/fetch|network|download|Failed to/i.test(m))return'No se pudo descargar el modelo. Comprueba tu conexión a internet y vuelve a intentarlo (seguirá por donde iba).';
-  if(/space|quota/i.test(m))return'No hay espacio libre en el dispositivo para guardar el modelo.';
-  return'El modelo de este dispositivo ha fallado: '+m}
 function stopGen(){if(BUSY){BUSY.ac.abort()}}
 async function generate(){if(BUSY)return;const msg={role:'assistant',content:'',reasoning:'',tools:[],rounds:[],...(CUR.hw?{hw:1}:{})};CUR.messages.push(msg);const ac=new AbortController();BUSY={msg,ac};updSend();renderMsgs();
   const model=$('#modelSel').value||SET.model||conn().model||'';
   try{for(let round=0;round<8;round++){
-      const tools=NOTOOLS||isLocal(model)?[]:toolList(),msgs=apiMessages(msg),body={model,messages:msgs,stream:true,temperature:SET.temp,...(SET.max?{max_tokens:SET.max}:{}),...(tools.length?{tools}:{})};
-      let src;
-      if(isLocal(model))src=await localStream(model,body,ac.signal,msg);
-      else{
-        const r=await fetch(base()+'/v1/chat/completions',{method:'POST',headers:headers(),body:JSON.stringify(body),signal:ac.signal});
-        if(!r.ok){const t=await r.text();if(tools.length&&/tool|function|jinja|template/i.test(t)&&r.status<500||tools.length&&/does not support tools|tool.*not supported|jinja/i.test(t)){NOTOOLS=true;msg.note='Este modelo no admite herramientas: responde sin buscar en internet. (Con llama.cpp hace falta abrirlo con --jinja; el .bat nuevo ya lo hace.)';round--;continue}
+      const tools=NOTOOLS?[]:toolList(),msgs=apiMessages(msg),body={model,messages:msgs,stream:true,temperature:SET.temp,...(SET.max?{max_tokens:SET.max}:{}),...(tools.length?{tools}:{})};
+      const r=await fetch(base()+'/v1/chat/completions',{method:'POST',headers:headers(),body:JSON.stringify(body),signal:ac.signal});
+      if(!r.ok){const t=await r.text();if(tools.length&&/tool|function|jinja|template/i.test(t)&&r.status<500||tools.length&&/does not support tools|tool.*not supported|jinja/i.test(t)){NOTOOLS=true;msg.note='Este modelo no admite herramientas: responde sin buscar en internet. (Con llama.cpp hace falta abrirlo con --jinja; el .bat nuevo ya lo hace.)';round--;continue}
         if(/image|mmproj|vision|multimodal/i.test(t)&&CUR.messages.some(m=>msgImgs(m).length)){NOIMG=true;msg.note='Tu modelo no ve imágenes: se han quitado las imágenes del mensaje.';round--;continue}
         throw Object.assign(new Error(netErr(null,r,t)),{shown:1})}
-        src=sseChunks(r)}
-      let content='',calls=[],finish='';const T0=performance.now();let nTok=0,tFirst=0,srvSt=null;
-      for await(const j of src){
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf='',content='',calls=[],finish='';const T0=performance.now();let nTok=0,tFirst=0,srvSt=null;
+      for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+        while((i=buf.indexOf('\n'))>=0){let ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln)continue;if(ln.startsWith('data:'))ln=ln.slice(5).trim();if(ln==='[DONE]')continue;let j;try{j=JSON.parse(ln)}catch(e){continue}
           if(j.scrito_queue!=null){msg.queue=j.scrito_queue||0;renderLive();continue}
           if(j.error){const em=String(j.error.message||j.error);if(tools.length&&/does not support tools|tool.*not supported|jinja/i.test(em)){NOTOOLS=true;throw{retry:1}}if(/image|mmproj|vision|multimodal/i.test(em)&&!NOIMG&&CUR.messages.some(m=>msgImgs(m).length)){NOIMG=true;throw{retry:2}}throw Object.assign(new Error('Tu IA respondió: '+em),{shown:1})}
           if(j.timings&&j.timings.predicted_n)srvSt={n:j.timings.predicted_n,s:(j.timings.predicted_ms+(j.timings.prompt_ms||0))/1000,tps:j.timings.predicted_per_second};else if(j.usage&&j.usage.completion_tokens)srvSt=Object.assign(srvSt||{},{n:j.usage.completion_tokens});
@@ -697,36 +647,28 @@ async function generate(){if(BUSY)return;const msg={role:'assistant',content:'',
           if(d.reasoning_content||d.reasoning){msg.reasoning+=d.reasoning_content||d.reasoning}
           if(d.content){content+=d.content;msg.content=content}
           for(const tc of d.tool_calls||[]){const k=tc.index??calls.length;const c=calls[k]||(calls[k]={id:tc.id||'call_'+uid(),name:'',args:''});if(tc.id)c.id=tc.id;if(tc.function){if(tc.function.name)c.name+=tc.function.name;if(tc.function.arguments)c.args+=typeof tc.function.arguments==='string'?tc.function.arguments:JSON.stringify(tc.function.arguments)}}
-          if(ch.finish_reason)finish=ch.finish_reason;renderLive()}
+          if(ch.finish_reason)finish=ch.finish_reason;renderLive()}}
       calls=calls.filter(c=>c&&c.name);
       {const el=(performance.now()-T0)/1000,gen=tFirst?(performance.now()-tFirst)/1000:el;const n=srvSt&&srvSt.n||nTok;if(n)msg.stats={n,s:srvSt&&srvSt.s||el,tps:srvSt&&srvSt.tps||(gen>0.05?n/gen:0)}}
       if(!calls.length)break;
       const rnd={content:splitThink(content).main,calls:[]};msg.rounds.push(rnd);msg.content='';
       for(const c of calls){const tc={name:c.name,args:c.args,label:TOOLMAP[c.name]&&TOOLMAP[c.name].label,result:null};msg.tools.push(tc);renderLive();tc.result=await runTool(c.name,c.args,ac.signal);rnd.calls.push({id:c.id,name:c.name,args:c.args,result:tc.result});renderLive()}
       if(round===7)msg.note='Se ha llegado al límite de herramientas seguidas.'}}
-  catch(e){if(e&&e.retry){BUSY=null;CUR.messages.pop();return generate()}delete msg.loading;if(e.name==='AbortError'||/abort/i.test(e.name||'')){msg.note=(msg.note?msg.note+' ':'')+'Parado.'}else msg.error=e.shown?e.message:isLocal(model)?localErr(e):netErr(e)}
+  catch(e){if(e&&e.retry){BUSY=null;CUR.messages.pop();return generate()}if(e.name==='AbortError'){msg.note=(msg.note?msg.note+' ':'')+'Parado.'}else msg.error=e.shown?e.message:netErr(e)}
   finally{if(CUR&&CUR.hw&&msg.content)msg.content=hwClean(msg.content);if(BUSY&&BUSY.msg===msg){BUSY=null;delete msg.queue;updSend();await save();renderMsgs();if(CUR.messages.length===2&&!msg.error)autoTitle()}}}
 /* red de seguridad del modo deberes: quita el formato que delata a una IA */
 function hwClean(t){return t.split(/(<think>[\s\S]*?<\/think>)/).map(p=>p.startsWith('<think>')?p:p
   .replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/__([^_\n]+)__/g,'$1').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,'$1$2').replace(/^#{1,6}\s+[^\n]*\n*/gm,'').replace(/^```[a-z]*\s*$/gim,'').replace(/`([^`\n]+)`/g,'$1')
-  .replace(/\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g,(_,a,b)=>'$'+(a||b)+'$').replace(/\$\$?([^$]+?)\$\$?/g,(_,m)=>m.replace(/\\boxed\{([^{}]+)\}/g,'$1').replace(/\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1/$2').replace(/\\sqrt\{([^{}]+)\}/g,'raíz de $1').replace(/\\cdot/g,'·').replace(/\\times/g,'×').replace(/\\div/g,':').replace(/\\(left|right)/g,'').replace(/\\,/g,' ').replace(/[{}]/g,'').trim())
+  .replace(/\$\$?([^$]+?)\$\$?/g,(_,m)=>m.replace(/\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1/$2').replace(/\\sqrt\{([^{}]+)\}/g,'raíz de $1').replace(/\\cdot/g,'·').replace(/\\times/g,'×').replace(/\\div/g,':').replace(/\\(left|right)/g,'').replace(/\\,/g,' ').replace(/[{}]/g,'').trim())
   .replace(/\s+—\s+/g,', ').replace(/—/g,'-').replace(/^\s*[-*]\s*$/gm,'')
   .replace(/\n*(espero que (te|os) (sirva|ayude)|si necesitas (algo más|más ayuda)|¿quieres que)[^\n]*\s*$/i,'')
   .replace(/^\s*(¡?claro|¡?por supuesto|¡?perfecto|aquí tienes|aquí están|vamos a|a continuación)[^\n]*\n+/i,'')).join('').trim()}
 async function autoTitle(){/* título corto con la primera pregunta (sin gastar otra petición a la IA) */const u=CUR.messages[0];if(!u)return;CUR.title=(u.content||u.files?.[0]?.name||'Imagen').replace(/\s+/g,' ').replace(/^(hola|oye|por favor)[,!. ]*/i,'').slice(0,60)||'Conversación';CUR.title=CUR.title[0].toUpperCase()+CUR.title.slice(1);$('#title').textContent=CUR.title;await save()}
 
 /* ---------- ajustes: pantalla ---------- */
-async function localScan(){try{await wlLib();const es=await newWl().cacheManager.list();LOC.cached=new Set(LOCALM.filter(m=>es.some(e=>(e.metadata&&e.metadata.originalURL||e.name).includes(m.file))).map(m=>m.file));fillModels();renderLoc()}catch(e){}}
-function renderLoc(){const el=$('#locList');if(!el)return;el.innerHTML=LOCALM.map(m=>`<div class="rw"><span class="rb"><span class="lb">${esc(m.name)} <span class="val">${fmtMB(m.mb*1e6)}</span><small>${esc(m.desc)}. Necesita ${esc(m.ram)}.</small></span>${LOC.cached.has(m.file)?`<button class="btn sm dng" data-ldel="${m.id}">Borrar</button>`:`<button class="btn sm" data-luse="${m.id}">Usar</button>`}</span></div>`).join('')}
-$('#locList').addEventListener('click',async e=>{const d=e.target.closest('[data-ldel]'),u=e.target.closest('[data-luse]');
-  if(u){$('#modelSel').value=u.dataset.luse;SET.model=u.dataset.luse;saveSet();pillSync();$('#setD').close();toast('Listo. La primera respuesta descarga el modelo.');return}
-  if(d){const L=LOCALM.find(m=>m.id===d.dataset.ldel);if(!await ask('Borrar modelo',`¿Borrar ${L.name} de este dispositivo? Libera ${fmtMB(L.mb*1e6)}.`))return;
-    if(LOC.id===L.id&&LOC.w){try{await LOC.w.exit()}catch(_){}LOC.w=null;LOC.id=null}
-    try{const cm=newWl().cacheManager,es=await cm.list();for(const x of es)if((x.metadata&&x.metadata.originalURL||x.name).includes(L.file)||(L.mmproj&&(x.metadata&&x.metadata.originalURL||'').includes(L.repo)&&(x.metadata.originalURL||'').includes(L.mmproj)))await cm.delete(x.name)}catch(_){}
-    await localScan();toast(L.name+' borrado')}});
 function themeSync(){$$('#themes .th').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===$('#sTheme').value))}
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('.th');if(!b)return;$('#sTheme').value=b.dataset.t;SET.theme=b.dataset.t;saveSet();applyTheme();themeSync()});
-function openSettings(){const c=conn();$('#sUrl').value=c.url||'';$('#sKey').value=c.key||'';$('#sSys').value=SET.sys;$('#sTemp').value=SET.temp;$('#sTempV').textContent=SET.temp;$('#sMax').value=SET.max;$('#sThink').checked=SET.think;$('#sEnter').checked=SET.enter;$('#sTheme').value=SET.theme;themeSync();renderLoc();localScan();$('#setD').showModal();loadMcp();closeSide()}
+function openSettings(){const c=conn();$('#sUrl').value=c.url||'';$('#sKey').value=c.key||'';$('#sSys').value=SET.sys;$('#sTemp').value=SET.temp;$('#sTempV').textContent=SET.temp;$('#sMax').value=SET.max;$('#sThink').checked=SET.think;$('#sEnter').checked=SET.enter;$('#sTheme').value=SET.theme;themeSync();$('#setD').showModal();loadMcp();closeSide()}
 $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#setD').addEventListener('close',()=>{const c=conn(),nu=$('#sUrl').value.trim(),nk=$('#sKey').value.trim();if(nu!==(c.url||'')||nk!==(c.key||'')){LS.set('chat_ai',{...c,url:nu,key:nk});NOTOOLS=NOIMG=false;loadModels();loadMcp()}
   Object.assign(SET,{sys:$('#sSys').value.trim(),temp:+$('#sTemp').value,max:+$('#sMax').value,think:$('#sThink').checked,enter:$('#sEnter').checked,theme:$('#sTheme').value});saveSet();applyTheme();if(CUR)renderMsgs()});
@@ -749,10 +691,10 @@ $('#delAllB').onclick=async()=>{if(!await ask('Borrar todas','¿Borrar todas las
 /* ---------- instalar como app ---------- */
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#instB').hidden=false});
 $('#instB').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#instB').hidden=true};
-if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- arranque ---------- */
-(async()=>{await loadConvs();openConv(CONVS.find(c=>c.messages.length)&&false||newConv());updSend();await loadModels();loadMcp();if(!base()&&!isLocal(SET.model))setTimeout(()=>toast('Sin conexión con tu PC: pon la URL y la clave en Ajustes, o elige un modelo «En este dispositivo» abajo.',5000),400);localScan()})();
+(async()=>{await loadConvs();openConv(CONVS.find(c=>c.messages.length)&&false||newConv());updSend();await loadModels();loadMcp();if(!base())setTimeout(()=>{openSettings();toast('Pon la URL y la clave de tu IA (las muestra el .bat en tu PC).',4000)},400)})();
 }
 </script>
 </body>

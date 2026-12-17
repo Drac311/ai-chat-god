@@ -645,9 +645,10 @@ async function* sseChunks(r){const rd=r.body.getReader(),dec=new TextDecoder();l
 /* ---------- modelos en este mismo dispositivo (llama.cpp en el navegador con wllama: WebGPU o, si no hay, CPU) ---------- */
 const WL='https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/';
 const LOCALM=[
-  {id:'local:qwen3.5-2b',name:'Qwen3.5 2B',repo:'unsloth/Qwen3.5-2B-GGUF',file:'Qwen3.5-2B-Q4_K_M.gguf',mb:1281,ram:'unos 2 GB de RAM',desc:'El más listo de los pequeños'},
+  {id:'local:qwen3.5-2b',name:'Qwen3.5 2B',repo:'unsloth/Qwen3.5-2B-GGUF',file:'Qwen3.5-2B-Q4_K_M.gguf',mb:1281,ram:'unos 2 GB de RAM',desc:'El más listo para todo'},
   {id:'local:qwen2.5-1.5b',name:'Qwen2.5 1.5B',repo:'Qwen/Qwen2.5-1.5B-Instruct-GGUF',file:'qwen2.5-1.5b-instruct-q4_k_m.gguf',mb:1117,ram:'unos 1,6 GB de RAM',desc:'Equilibrado'},
-  {id:'local:qwen3.5-0.8b',name:'Qwen3.5 0.8B',repo:'unsloth/Qwen3.5-0.8B-GGUF',file:'Qwen3.5-0.8B-Q4_K_M.gguf',mmproj:'mmproj-F16.gguf',mb:738,ram:'unos 1,2 GB de RAM',desc:'El más ligero; ve fotos',vision:true}];
+  {id:'local:qwen2.5-math-1.5b',name:'Qwen2.5 Math 1.5B',repo:'bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF',file:'Qwen2.5-Math-1.5B-Instruct-Q4_K_M.gguf',mb:986,ram:'unos 1,5 GB de RAM',desc:'Matemáticas: resuelve paso a paso, rápido',math:1},
+  {id:'local:deepscaler-1.5b',name:'DeepScaleR 1.5B',repo:'bartowski/agentica-org_DeepScaleR-1.5B-Preview-GGUF',file:'agentica-org_DeepScaleR-1.5B-Preview-Q4_K_M.gguf',mb:1117,ram:'unos 1,6 GB de RAM',desc:'Matemáticas difíciles: piensa mucho antes de responder (más lento)',math:1,think:1}];
 const isLocal=id=>String(id||'').startsWith('local:');
 const LOC={w:null,id:null,lib:null,cdn:null,cached:new Set()};
 const fmtMB=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':Math.round(b/1e6)+' MB';
@@ -665,11 +666,12 @@ async function localStream(id,body,signal,msg){const L=LOCALM.find(m=>m.id===id)
   const messages=body.messages.map(m=>{if(!Array.isArray(m.content))return m.role==='assistant'&&m.tool_calls&&!m.tool_calls.length?{role:'assistant',content:m.content||''}:m;
     const parts=[];for(const p of m.content){if(p.type==='text')parts.push(p);else if(p.type==='image_url'){if(L.vision)parts.push({type:'image',data:b64buf(p.image_url.url)});else dropped=true}}
     return parts.length===1&&parts[0].type==='text'?{role:m.role,content:parts[0].text}:{role:m.role,content:parts}});
-  if(dropped&&!msg.note)msg.note=`${L.name} no ve imágenes: he usado solo el texto. Para fotos, elige Qwen3.5 0.8B.`;
-  return w.createChatCompletion({messages,stream:true,temperature:body.temperature,...(body.max_tokens?{max_tokens:body.max_tokens}:{}),...(body.tools?{tools:body.tools}:{}),abortSignal:signal,chat_template_kwargs:{enable_thinking:false}})}
+  if(dropped&&!msg.note)msg.note=`${L.name} no ve imágenes: he usado solo el texto. Para fotos, usa un modelo de tu PC.`;
+  if(L.math){const add='Resuelve paso a paso y pon el resultado final dentro de \\boxed{}. Responde en el idioma del usuario.';const sys=messages.find(m=>m.role==='system');if(sys)sys.content+='\n'+add;else messages.unshift({role:'system',content:add});const lu=[...messages].reverse().find(m=>m.role==='user');if(lu&&typeof lu.content==='string'&&/[áéíóúñ¿¡]|\b(el|la|que|de|y|cuánto|resuelve|calcula)\b/i.test(lu.content))lu.content+='\n\nEscribe toda la explicación en español.'}
+  return w.createChatCompletion({messages,stream:true,temperature:L.math?(L.think?.6:.3):body.temperature,...(body.max_tokens?{max_tokens:body.max_tokens}:{}),...(body.tools?{tools:body.tools}:{}),abortSignal:signal,chat_template_kwargs:{enable_thinking:false}})}
 function localErr(e){const m=String(e&&e.message||e);
   if(/kv_cache_full|context|n_ctx/i.test(m+(e&&e.type||'')))return'La conversación ya es demasiado larga para el modelo de este dispositivo. Empieza una nueva.';
-  if(/memory|OOM|allocate|RangeError/i.test(m))return'Este dispositivo no tiene memoria suficiente para ese modelo. Prueba con uno más pequeño (Qwen3.5 0.8B).';
+  if(/memory|OOM|allocate|RangeError/i.test(m))return'Este dispositivo no tiene memoria suficiente para ese modelo. Prueba con uno más pequeño (Qwen2.5 Math 1.5B o Qwen2.5 1.5B).';
   if(/fetch|network|download|Failed to/i.test(m))return'No se pudo descargar el modelo. Comprueba tu conexión a internet y vuelve a intentarlo (seguirá por donde iba).';
   if(/space|quota/i.test(m))return'No hay espacio libre en el dispositivo para guardar el modelo.';
   return'El modelo de este dispositivo ha fallado: '+m}
@@ -707,7 +709,7 @@ async function generate(){if(BUSY)return;const msg={role:'assistant',content:'',
 /* red de seguridad del modo deberes: quita el formato que delata a una IA */
 function hwClean(t){return t.split(/(<think>[\s\S]*?<\/think>)/).map(p=>p.startsWith('<think>')?p:p
   .replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/__([^_\n]+)__/g,'$1').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,'$1$2').replace(/^#{1,6}\s+[^\n]*\n*/gm,'').replace(/^```[a-z]*\s*$/gim,'').replace(/`([^`\n]+)`/g,'$1')
-  .replace(/\$\$?([^$]+?)\$\$?/g,(_,m)=>m.replace(/\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1/$2').replace(/\\sqrt\{([^{}]+)\}/g,'raíz de $1').replace(/\\cdot/g,'·').replace(/\\times/g,'×').replace(/\\div/g,':').replace(/\\(left|right)/g,'').replace(/\\,/g,' ').replace(/[{}]/g,'').trim())
+  .replace(/\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g,(_,a,b)=>'$'+(a||b)+'$').replace(/\$\$?([^$]+?)\$\$?/g,(_,m)=>m.replace(/\\boxed\{([^{}]+)\}/g,'$1').replace(/\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1/$2').replace(/\\sqrt\{([^{}]+)\}/g,'raíz de $1').replace(/\\cdot/g,'·').replace(/\\times/g,'×').replace(/\\div/g,':').replace(/\\(left|right)/g,'').replace(/\\,/g,' ').replace(/[{}]/g,'').trim())
   .replace(/\s+—\s+/g,', ').replace(/—/g,'-').replace(/^\s*[-*]\s*$/gm,'')
   .replace(/\n*(espero que (te|os) (sirva|ayude)|si necesitas (algo más|más ayuda)|¿quieres que)[^\n]*\s*$/i,'')
   .replace(/^\s*(¡?claro|¡?por supuesto|¡?perfecto|aquí tienes|aquí están|vamos a|a continuación)[^\n]*\n+/i,'')).join('').trim()}

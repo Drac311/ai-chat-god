@@ -113,6 +113,8 @@ details.tool pre{white-space:pre-wrap;margin:6px 0;font-size:12.5px;background:v
 .atc button{border:0;background:none;width:24px;height:24px;color:var(--mut)}
 #inp{width:100%;border:0;outline:0;background:none;resize:none;max-height:40vh;min-height:44px;padding:8px 8px 4px;font-size:16px;line-height:1.45}
 .row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.plain{white-space:pre-wrap;margin:0}
+@media (max-width:430px){.composer .tg{padding:0 8px;gap:4px;font-size:12.5px}.composer .tg svg{width:15px;height:15px}}
 .tg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:34px;font-size:13.5px;background:none;color:var(--mut)}
 .tg[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent)}
 .tg svg{width:16px;height:16px}
@@ -182,6 +184,7 @@ label.f textarea{min-height:90px;resize:vertical}
           <input type="file" id="file" multiple accept="image/*,application/pdf,text/*,.md,.csv,.json,.js,.py,.html" hidden>
           <button class="tg" id="tgWeb" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Internet</button>
           <button class="tg" id="tgMcp" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>MCP</button>
+          <button class="tg" id="tgHw" aria-pressed="false" title="Resuelve los ejercicios como un alumno, sin formato de IA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Deberes</button>
           <button id="send" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button>
         </div>
       </div>
@@ -266,7 +269,7 @@ $('#convs').addEventListener('click',async e=>{const row=e.target.closest('.cv')
   if(e.target.closest('[data-del]')){if(!await ask('Borrar conversación',`¿Borrar «${c.title}»?`))return;await DB.del(c.id);CONVS=CONVS.filter(x=>x!==c);if(CUR===c)openConv(newConv());renderSide();return}
   if(e.target.closest('[data-ren]')){const t=await ask('Renombrar','Nuevo nombre:',c.title);if(t){c.title=t.slice(0,80);await DB.put(c);renderSide();if(CUR===c)$('#title').textContent=c.title}return}
   openConv(c);closeSide()});
-function openConv(c){if(BUSY)stopGen();CUR=c;$('#title').textContent=c.title;renderMsgs();renderSide();$('#inp').focus({preventScroll:true})}
+function openConv(c){if(BUSY)stopGen();CUR=c;$('#title').textContent=c.title;hwSync();renderMsgs();renderSide();$('#inp').focus({preventScroll:true})}
 $('#newB').onclick=()=>{openConv(newConv());closeSide()};
 const closeSide=()=>$('#app').classList.remove('side');
 $('#menuB').onclick=()=>$('#app').classList.toggle('side');$('#scrim').onclick=closeSide;
@@ -292,13 +295,13 @@ function toolHtml(tc){const st=tc.result==null?'<span class="spin"></span>':'';l
   return`<details class="tool"><summary>${st}${esc(label)}${q?': '+esc(String(q).slice(0,80)):''}</summary><div><b>Datos</b><pre>${esc(args)}</pre>${tc.result!=null?`<b>Resultado</b><pre>${esc(String(tc.result).slice(0,4000))}</pre>`:''}</div></details>`}
 function msgHtml(m,i,live){
   if(m.role==='user'){const att=(m.images||[]).map(u=>`<img src="${esc(u)}" alt="">`).join('')+(m.files||[]).map(f=>`<span class="chipf">${esc(f.name)}</span>`).join('');
-    return`<div class="m user" data-i="${i}">${att?`<div class="att">${att}</div>`:''}<div class="b">${esc(m.content)}</div><div class="acts"><button class="ib" data-a="copy" aria-label="Copiar">${ICON.copy}</button><button class="ib" data-a="edit" aria-label="Editar">${ICON.edit}</button></div></div>`}
+    return`<div class="m user" data-i="${i}">${att?`<div class="att">${att}</div>`:''}${m.content?`<div class="b">${esc(m.content)}</div>`:''}<div class="acts"><button class="ib" data-a="copy" aria-label="Copiar">${ICON.copy}</button><button class="ib" data-a="edit" aria-label="Editar">${ICON.edit}</button></div></div>`}
   const{think,main,open}=splitThink(m.content),th=(m.reasoning||'')+(think?(m.reasoning?'\n':'')+think:'');
   let h=`<div class="m ai" data-i="${i}">`;
   if(th&&SET.think)h+=`<details class="think"${live&&(open||!main)?' open':''}><summary>${live&&(open||!main)?'<span class="spin"></span>Pensando…':'Razonamiento'}</summary><div>${esc(th)}</div></details>`;
   for(const tc of m.tools||[])h+=toolHtml(tc);
   if(m.queue)h+=`<div class="qstat"><span class="spin"></span>${m.queue===1?'Eres el siguiente en la cola de tu IA…':`En la cola de tu IA: hay ${m.queue-1} ${m.queue===2?'persona':'personas'} delante…`}</div>`;
-  h+=`<div class="b md${live?' cursor':''}">${main?md(main):(live&&!th&&!(m.tools||[]).length&&!m.queue?'<span class="note">Pensando…</span>':'')}</div>`;
+  h+=`<div class="b md${live?' cursor':''}">${main?(m.hw?`<p class="plain">${esc(main)}</p>`:md(main)):(live&&!th&&!(m.tools||[]).length&&!m.queue?'<span class="note">Pensando…</span>':'')}</div>`;
   if(m.note)h+=`<p class="note">${esc(m.note)}</p>`;
   if(m.error)h+=`<div class="err">${esc(m.error)}</div>`;
   if(!live)h+=`<div class="acts"><button class="ib" data-a="copy" aria-label="Copiar">${ICON.copy}</button><button class="ib" data-a="redo" aria-label="Volver a generar">${ICON.redo}</button><button class="ib" data-a="del" aria-label="Borrar">${ICON.del}</button></div>`;
@@ -328,13 +331,18 @@ let ATT=[];
 $('#attB').onclick=()=>$('#file').click();
 $('#file').addEventListener('change',async e=>{for(const f of e.target.files)await addFile(f);e.target.value=''});
 async function addFile(f){try{if(f.type.startsWith('image/')){ATT.push({kind:'img',name:f.name,data:await imgData(f)})}
-  else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){toast('Leyendo el PDF…');ATT.push({kind:'file',name:f.name,text:await pdfText(f)})}
+  else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){toast('Leyendo el PDF…');const r=await pdfRead(f);ATT.push({kind:'file',name:f.name,text:r.text,pages:r.pages});if(CUR&&!CUR.hw){CUR.hw=true;hwSync();toast('Modo deberes activado: tu IA resolverá los ejercicios del PDF como un alumno. Si solo quieres preguntar algo, quítalo.',5000)}}
   else{const t=await f.text();ATT.push({kind:'file',name:f.name,text:t.slice(0,60000)})}}catch(err){toast('No se pudo leer '+f.name)}renderAtt()}
 function renderAtt(){$('#att').innerHTML=ATT.map((a,i)=>`<div class="atc">${a.kind==='img'?`<img src="${esc(a.data)}" alt="">`:''}<span>${esc(a.name)}</span><button data-x="${i}" aria-label="Quitar">×</button></div>`).join('');updSend()}
 $('#att').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){ATT.splice(+b.dataset.x,1);renderAtt()}});
 function imgData(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};im.onerror=ko;im.src=u})}
-let pdfLib=null;async function pdfText(f){if(!pdfLib){await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
-  const pdf=await pdfLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),tc=await pg.getTextContent();t+=tc.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n\n'}return t.trim().slice(0,60000)||'(El PDF no tiene texto: es una imagen escaneada.)'}
+let pdfLib=null;async function pdfRead(f){if(!pdfLib){await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+  const pdf=await pdfLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';const pages=[];
+  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),tc=await pg.getTextContent();t+=tc.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n\n';
+    /* también cada página como imagen (hasta 6): así tu IA ve dibujos, tablas y los PDF escaneados */
+    if(pages.length<6){const v1=pg.getViewport({scale:1}),k=Math.min(2.2,1600/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:k}),c=document.createElement('canvas');c.width=vp.width|0;c.height=vp.height|0;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;pages.push(c.toDataURL('image/jpeg',.82))}}
+  return{text:t.trim().slice(0,60000)||'(El PDF no tiene texto: es una imagen escaneada. Mira las imágenes de sus páginas.)',pages}}
+const msgImgs=m=>[...(m.images||[]),...(m.pdfImgs||[])];
 document.addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();fs.forEach(addFile)}});
 $('#scroll').addEventListener('dragover',e=>e.preventDefault());$('#scroll').addEventListener('drop',e=>{e.preventDefault();[...e.dataTransfer.files].forEach(addFile)});
 
@@ -345,9 +353,11 @@ inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposi
 function updSend(){const b=$('#send');if(BUSY){b.innerHTML=ICON.stop;b.setAttribute('aria-label','Parar');b.disabled=false}else{b.innerHTML=ICON.send;b.setAttribute('aria-label','Enviar');b.disabled=!inp.value.trim()&&!ATT.length}}
 $('#send').onclick=()=>BUSY?stopGen():send();
 const tgl=(id,key)=>{const b=$(id);b.setAttribute('aria-pressed',SET[key]);b.onclick=()=>{SET[key]=!SET[key];saveSet();b.setAttribute('aria-pressed',SET[key])}};tgl('#tgWeb','web');tgl('#tgMcp','mcp');
+function hwSync(){$('#tgHw').setAttribute('aria-pressed',!!(CUR&&CUR.hw));$('#inp').placeholder=CUR&&CUR.hw?'Sube el PDF o la foto de los ejercicios (o escríbelos)…':'Escribe un mensaje…'}
+$('#tgHw').onclick=async()=>{if(!CUR)openConv(newConv());CUR.hw=!CUR.hw;hwSync();if(CUR.hw)toast('Modo deberes: resuelve los ejercicios como un alumno, sin negritas ni formato de IA.',3500);if(CUR.messages.length)await save()};
 async function save(){if(!CUR)return;CUR.updated=Date.now();if(!CONVS.includes(CUR))CONVS.unshift(CUR);CONVS.sort((a,b)=>b.updated-a.updated);const plain=JSON.parse(JSON.stringify(CUR,(k,v)=>k==='queue'?undefined:v));await DB.put(plain);renderSide()}
 async function send(){const t=inp.value.trim();if((!t&&!ATT.length)||BUSY)return;if(!base()){openSettings();toast('Pon primero la URL y la clave de tu IA.');return}
-  if(!CUR)CUR=newConv();const m={role:'user',content:t,images:ATT.filter(a=>a.kind==='img').map(a=>a.data),files:ATT.filter(a=>a.kind==='file').map(a=>({name:a.name,text:a.text}))};
+  if(!CUR)CUR=newConv();const m={role:'user',content:t,images:ATT.filter(a=>a.kind==='img').map(a=>a.data),files:ATT.filter(a=>a.kind==='file').map(a=>({name:a.name,text:a.text})),pdfImgs:ATT.flatMap(a=>a.pages||[])};
   CUR.messages.push(m);if(CUR.title==='Nueva conversación')CUR.title=(t||m.files[0]?.name||'Imagen').replace(/\s+/g,' ').slice(0,60);$('#title').textContent=CUR.title;
   inp.value='';ATT=[];renderAtt();autosize();await save();renderMsgs();generate()}
 
@@ -387,29 +397,39 @@ async function runTool(name,argsStr,signal){let a={};try{a=JSON.parse(argsStr||'
     return'Error: esa herramienta no existe.'}catch(e){if(e.name==='AbortError')throw e;return'Error: '+(e.message||e)}}
 
 /* ---------- conversación con la IA (OpenAI compatible: Ollama y llama.cpp) ---------- */
-function apiMessages(live){const sys=[`Hoy es ${new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}.`,'Responde en el idioma del usuario. Usa Markdown cuando ayude (listas, tablas, código) y LaTeX entre $…$ para fórmulas.',
-    (SET.web?'Si te preguntan algo actual o que no sepas seguro, usa buscar_en_internet y, si hace falta, leer_pagina; después cita las fuentes con enlaces.':''),SET.sys].filter(Boolean).join('\n');
+const HW_GUIDE=`MODO DEBERES. El usuario te pasa ejercicios (en PDF, foto o texto). Resuélvelos todos, bien y en orden, y escribe la respuesta tal como la escribiría un alumno en su cuaderno.
+Escribe como una persona, no como una IA:
+- Frases naturales y sencillas, con el nivel del curso de los ejercicios. Nada de frases hechas de asistente.
+- No saludes ni presentes la respuesta («¡Claro!», «Aquí tienes», «Vamos a resolver…») y no termines con un resumen, una conclusión de relleno ni ofreciendo más ayuda.
+- Sin formato: nada de negritas, cursivas, títulos, tablas, emojis, bloques de código ni LaTeX. No uses el guion largo (—).
+- No copies los enunciados. Pon solo el número del ejercicio (y la letra del apartado si la tiene) y después la respuesta, por ejemplo «1. …» o «2 b) …».
+- No hagas listas con viñetas salvo que el ejercicio pida enumerar cosas.
+- En matemáticas escribe las operaciones en texto normal, como en el cuaderno (3/4 + 1/2 = 5/4, raíz de 81 = 9, 2x = 10, x = 5), con los pasos que pondría un alumno, ni más ni menos.
+- Ajusta la extensión a lo que pide cada ejercicio: si pide una palabra, una palabra; si pide una redacción, una redacción completa.
+- No digas que eres una IA ni comentes lo que haces. Si algo no se lee bien, resuélvelo de la forma más razonable sin comentarlo.`;
+function apiMessages(live){const hw=CUR&&CUR.hw,sys=[`Hoy es ${new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}.`,hw?HW_GUIDE:'Responde en el idioma del usuario. Usa Markdown cuando ayude (listas, tablas, código) y LaTeX entre $…$ para fórmulas.',
+    (SET.web?(hw?'Si necesitas comprobar un dato, puedes usar buscar_en_internet, pero no pongas enlaces ni fuentes en la respuesta.':'Si te preguntan algo actual o que no sepas seguro, usa buscar_en_internet y, si hace falta, leer_pagina; después cita las fuentes con enlaces.'):''),SET.sys].filter(Boolean).join('\n');
   const out=[{role:'system',content:sys}];
-  for(const m of CUR.messages){if(m.role==='user'){let text=m.content||'';for(const f of m.files||[])text+=`\n\n[Archivo «${f.name}»]\n${f.text}`;
-      if(m.images&&m.images.length&&!NOIMG)out.push({role:'user',content:[{type:'text',text:text||'Mira la imagen.'},...m.images.map(u=>({type:'image_url',image_url:{url:u}}))]});else out.push({role:'user',content:text})}
+  for(const m of CUR.messages){if(m.role==='user'){let text=m.content||(hw?'Resuelve todos los ejercicios.':'');for(const f of m.files||[])text+=`\n\n[Archivo «${f.name}»]\n${f.text}`;
+      if(msgImgs(m).length&&!NOIMG)out.push({role:'user',content:[{type:'text',text:text||'Mira la imagen.'},...msgImgs(m).map(u=>({type:'image_url',image_url:{url:u}}))]});else out.push({role:'user',content:text})}
     else if(m.role==='assistant'){for(const r of m.rounds||[]){out.push({role:'assistant',content:r.content||'',tool_calls:r.calls.map(c=>({id:c.id,type:'function',function:{name:c.name,arguments:c.args||'{}'}}))});for(const c of r.calls)out.push({role:'tool',tool_call_id:c.id,content:String(c.result??'')})}
       if(m===live)continue;const t=splitThink(m.content).main;if(t||!(m.rounds||[]).length)out.push({role:'assistant',content:t})}}
   return out}
 let NOTOOLS=false,NOIMG=false;
 function stopGen(){if(BUSY){BUSY.ac.abort()}}
-async function generate(){if(BUSY)return;const msg={role:'assistant',content:'',reasoning:'',tools:[],rounds:[]};CUR.messages.push(msg);const ac=new AbortController();BUSY={msg,ac};updSend();renderMsgs();
+async function generate(){if(BUSY)return;const msg={role:'assistant',content:'',reasoning:'',tools:[],rounds:[],...(CUR.hw?{hw:1}:{})};CUR.messages.push(msg);const ac=new AbortController();BUSY={msg,ac};updSend();renderMsgs();
   const model=$('#modelSel').value||SET.model||conn().model||'';
   try{for(let round=0;round<8;round++){
       const tools=NOTOOLS?[]:toolList(),msgs=apiMessages(msg),body={model,messages:msgs,stream:true,temperature:SET.temp,...(SET.max?{max_tokens:SET.max}:{}),...(tools.length?{tools}:{})};
       const r=await fetch(base()+'/v1/chat/completions',{method:'POST',headers:headers(),body:JSON.stringify(body),signal:ac.signal});
       if(!r.ok){const t=await r.text();if(tools.length&&/tool|function|jinja|template/i.test(t)&&r.status<500||tools.length&&/does not support tools|tool.*not supported|jinja/i.test(t)){NOTOOLS=true;msg.note='Este modelo no admite herramientas: responde sin buscar en internet. (Con llama.cpp hace falta abrirlo con --jinja; el .bat nuevo ya lo hace.)';round--;continue}
-        if(/image|mmproj|vision|multimodal/i.test(t)&&CUR.messages.some(m=>m.images&&m.images.length)){NOIMG=true;msg.note='Tu modelo no ve imágenes: se han quitado las imágenes del mensaje.';round--;continue}
+        if(/image|mmproj|vision|multimodal/i.test(t)&&CUR.messages.some(m=>msgImgs(m).length)){NOIMG=true;msg.note='Tu modelo no ve imágenes: se han quitado las imágenes del mensaje.';round--;continue}
         throw Object.assign(new Error(netErr(null,r,t)),{shown:1})}
       const rd=r.body.getReader(),dec=new TextDecoder();let buf='',content='',calls=[],finish='';
       for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
         while((i=buf.indexOf('\n'))>=0){let ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln)continue;if(ln.startsWith('data:'))ln=ln.slice(5).trim();if(ln==='[DONE]')continue;let j;try{j=JSON.parse(ln)}catch(e){continue}
           if(j.scrito_queue!=null){msg.queue=j.scrito_queue||0;renderLive();continue}
-          if(j.error){const em=String(j.error.message||j.error);if(tools.length&&/does not support tools|tool.*not supported|jinja/i.test(em)){NOTOOLS=true;throw{retry:1}}if(/image|mmproj|vision|multimodal/i.test(em)&&!NOIMG&&CUR.messages.some(m=>m.images&&m.images.length)){NOIMG=true;throw{retry:2}}throw Object.assign(new Error('Tu IA respondió: '+em),{shown:1})}
+          if(j.error){const em=String(j.error.message||j.error);if(tools.length&&/does not support tools|tool.*not supported|jinja/i.test(em)){NOTOOLS=true;throw{retry:1}}if(/image|mmproj|vision|multimodal/i.test(em)&&!NOIMG&&CUR.messages.some(m=>msgImgs(m).length)){NOIMG=true;throw{retry:2}}throw Object.assign(new Error('Tu IA respondió: '+em),{shown:1})}
           msg.queue=0;const ch=j.choices&&j.choices[0];if(!ch)continue;const d=ch.delta||ch.message||{};
           if(d.reasoning_content||d.reasoning){msg.reasoning+=d.reasoning_content||d.reasoning}
           if(d.content){content+=d.content;msg.content=content}
@@ -421,7 +441,14 @@ async function generate(){if(BUSY)return;const msg={role:'assistant',content:'',
       for(const c of calls){const tc={name:c.name,args:c.args,label:TOOLMAP[c.name]&&TOOLMAP[c.name].label,result:null};msg.tools.push(tc);renderLive();tc.result=await runTool(c.name,c.args,ac.signal);rnd.calls.push({id:c.id,name:c.name,args:c.args,result:tc.result});renderLive()}
       if(round===7)msg.note='Se ha llegado al límite de herramientas seguidas.'}}
   catch(e){if(e&&e.retry){BUSY=null;CUR.messages.pop();return generate()}if(e.name==='AbortError'){msg.note=(msg.note?msg.note+' ':'')+'Parado.'}else msg.error=e.shown?e.message:netErr(e)}
-  finally{if(BUSY&&BUSY.msg===msg){BUSY=null;delete msg.queue;updSend();await save();renderMsgs();if(CUR.messages.length===2&&!msg.error)autoTitle()}}}
+  finally{if(CUR&&CUR.hw&&msg.content)msg.content=hwClean(msg.content);if(BUSY&&BUSY.msg===msg){BUSY=null;delete msg.queue;updSend();await save();renderMsgs();if(CUR.messages.length===2&&!msg.error)autoTitle()}}}
+/* red de seguridad del modo deberes: quita el formato que delata a una IA */
+function hwClean(t){return t.split(/(<think>[\s\S]*?<\/think>)/).map(p=>p.startsWith('<think>')?p:p
+  .replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/__([^_\n]+)__/g,'$1').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,'$1$2').replace(/^#{1,6}\s+[^\n]*\n*/gm,'').replace(/^```[a-z]*\s*$/gim,'').replace(/`([^`\n]+)`/g,'$1')
+  .replace(/\$\$?([^$]+?)\$\$?/g,(_,m)=>m.replace(/\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1/$2').replace(/\\sqrt\{([^{}]+)\}/g,'raíz de $1').replace(/\\cdot/g,'·').replace(/\\times/g,'×').replace(/\\div/g,':').replace(/\\(left|right)/g,'').replace(/\\,/g,' ').replace(/[{}]/g,'').trim())
+  .replace(/\s+—\s+/g,', ').replace(/—/g,'-').replace(/^\s*[-*]\s*$/gm,'')
+  .replace(/\n*(espero que (te|os) (sirva|ayude)|si necesitas (algo más|más ayuda)|¿quieres que)[^\n]*\s*$/i,'')
+  .replace(/^\s*(¡?claro|¡?por supuesto|¡?perfecto|aquí tienes|aquí están|vamos a|a continuación)[^\n]*\n+/i,'')).join('').trim()}
 async function autoTitle(){/* título corto con la primera pregunta (sin gastar otra petición a la IA) */const u=CUR.messages[0];if(!u)return;CUR.title=(u.content||u.files?.[0]?.name||'Imagen').replace(/\s+/g,' ').replace(/^(hola|oye|por favor)[,!. ]*/i,'').slice(0,60)||'Conversación';CUR.title=CUR.title[0].toUpperCase()+CUR.title.slice(1);$('#title').textContent=CUR.title;await save()}
 
 /* ---------- ajustes: pantalla ---------- */

@@ -580,7 +580,7 @@ async function loadModels(){const b=base();if(!b){$('#dot').className='dot';fill
   $('#dot').className='dot bad';$('#dot').title='Sin conexión con tu IA';fillModels()}
 function fillModels(){const s=$('#modelSel'),cur=SET.model||conn().model||MODELS[0]||'';const ms=MODELS.includes(cur)||!cur?MODELS:[cur,...MODELS];s.innerHTML=ms.length?ms.map(m=>`<option${m===cur?' selected':''}>${esc(m)}</option>`).join(''):'<option value="">Sin modelos</option>';s.hidden=false;pillSync()}
 function pillSync(){const v=$('#modelSel').value||'';const nm=v.replace(/^.*[\\/]/,'').replace(/\.gguf$/i,'');const sz=(nm.match(/(?:^|[-_:.])(\d+(?:\.\d+)?[bm])(?=$|[-_:.])/i)||[])[1]||'';$('#mName').textContent=nm?nm.replace(new RegExp('[-_:.]?'+sz.replace('.','\\.')+'(?=$|[-_:.])','i'),'').replace(/[-_:]+$/,'')||nm:'Sin modelo';$('#mBadge').textContent=sz.toUpperCase()}
-$('#modelSel').onchange=e=>{SET.model=e.target.value;saveSet();pillSync()};
+$('#modelSel').onchange=e=>{SET.model=e.target.value;NOTOOLS=NOIMG=false;saveSet();pillSync()};
 
 /* ---------- herramientas ---------- */
 let MCP={servers:[],local:false},TOOLMAP={},LOCALB='';const LOCAL='http://127.0.0.1:8787';

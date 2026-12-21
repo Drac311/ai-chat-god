@@ -193,7 +193,17 @@ dialog{border:0;padding:0;color:var(--fg);background:var(--sheet);max-height:cal
 dialog::backdrop{background:oklch(0% 0 0/.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;border-radius:32px 32px 0 0;box-shadow:var(--el-surf);display:flex;flex-direction:column}
 dialog.sheet[open]{animation:up .32s cubic-bezier(.32,.72,0,1)}
-.genimg img{display:block;width:100%;max-width:420px;aspect-ratio:1;border-radius:18px;box-shadow:0 0 0 1px var(--ring);margin:4px 0}
+.imgchip{background:color-mix(in oklab,var(--ok,#16a34a) 12%,var(--page))}
+.vbtns{display:flex;gap:6px;flex-wrap:wrap}
+.readme{display:block;margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--page);box-shadow:0 0 0 1px var(--ring);font-size:16px;line-height:1.5}
+.vrec{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}.recdot{width:10px;height:10px;border-radius:50%;background:var(--danger,#dc2626);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.3}}
+.seg2{display:flex;gap:6px;padding:6px}.seg2 button{flex:1;height:36px;border-radius:10px;font-size:14px;font-weight:500;color:var(--mut)}.seg2 button[aria-checked="true"]{background:var(--raised);color:var(--fg);box-shadow:var(--el-ctl),0 0 0 1px var(--ring)}.seg2 button:disabled{opacity:.45}
+.hello .sug{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}.hello .sug .btn{height:40px}.hello .sug svg{width:16px;height:16px}
+.genimg{display:flex;gap:8px;flex-wrap:wrap}
+dialog.lb{background:transparent;border:0;padding:0;max-width:96vw;max-height:96vh}dialog.lb::backdrop{background:rgba(0,0,0,.85)}dialog.lb img{display:block;max-width:96vw;max-height:92vh;border-radius:12px}dialog.lb .key{position:fixed;top:12px;right:12px}
+#lbD{margin:auto}
+.genimg img{display:block;width:100%;max-width:420px;cursor:zoom-in;aspect-ratio:1;border-radius:18px;box-shadow:0 0 0 1px var(--ring);margin:4px 0}
 #imgBar{margin:0 0 8px}
 @keyframes up{from{transform:translateY(100%)}}
 .grab{width:100px;height:4px;border-radius:4px;background:var(--line-c);margin:9px auto 0;flex:none}
@@ -345,6 +355,7 @@ textarea.fld{min-height:140px;resize:vertical;line-height:24px}
         <div class="ctl">
           <button class="pk" id="attB" aria-label="Añadir archivos, instrucciones o herramientas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
           <button class="hwchip" id="hwChip" hidden aria-label="Quitar el modo deberes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.4 3.6a1 1 0 0 1 3 3L7.4 18.6a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z"/></svg>Deberes<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <button class="hwchip imgchip" id="imgChip" hidden aria-label="Quitar el modo imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Imagen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           <span class="sp"></span>
           <label class="mpill" id="mPill"><span id="mName">Sin modelo</span><span class="mb" id="mBadge"></span><select id="modelSel" aria-label="Modelo"></select></label>
           <button class="ring" data-act="set" aria-label="Conexión con tu IA"><span class="dot" id="dot2"></span></button>
@@ -364,8 +375,8 @@ textarea.fld{min-height:140px;resize:vertical;line-height:24px}
   <div class="db">
     <div class="grp">
       <button class="rw" id="camR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><span class="rb"><span class="lb">Cámara</span></span></button>
-      <button class="rw" id="imgR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span class="rb"><span class="lb">Crear imagen<small>En este dispositivo, con SD-Turbo</small></span></span></button>
-      <button class="rw" id="vozR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span class="rb"><span class="lb">Audio con tu voz<small>Con NeuTTS en tu PC</small></span></span></button>
+      <button class="rw" id="imgR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><span class="rb"><span class="lb">Crear imagen<small>En este dispositivo: escribe qué quieres y envía</small></span></span></button>
+      <button class="rw" id="vozR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span class="rb"><span class="lb">Audio con tu voz<small>Graba tu voz y escribe lo que quieres que diga</small></span></span></button>
       <button class="rw" id="fileR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg><span class="rb"><span class="lb">Añadir archivos<small>Fotos, PDF y archivos de texto</small></span></span></button>
     </div>
     <div class="grp">
@@ -377,32 +388,30 @@ textarea.fld{min-height:140px;resize:vertical;line-height:24px}
   </div>
 </dialog>
 
-<dialog id="imgD" class="sheet" aria-labelledby="imgT">
-  <div class="grab"></div>
-  <div class="dh"><button class="key" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button><h2 id="imgT">Crear imagen</h2></div>
-  <div class="db">
-    <div class="grp"><textarea class="ta" id="imgP" placeholder="Describe la imagen. Por ejemplo: un gato naranja durmiendo al sol, foto"></textarea></div>
-    <div class="btnrow" style="padding-left:0;align-items:center"><button class="btn pri" id="imgGo">Crear</button><button class="btn" id="imgStop" hidden>Parar</button><span class="note" id="imgSt" aria-live="polite"></span></div>
-    <div class="bar" id="imgBar" hidden><i></i></div>
-    <div class="gc">SD-Turbo funciona en este dispositivo: la primera vez descarga 2,5 GB y necesita WebGPU (Chrome o Edge recientes) y unos 3,5 GB de memoria. Entiende mejor el inglés: si tienes un modelo conectado, se traduce solo.</div>
-  </div>
-</dialog>
+<dialog id="lbD" class="lb" aria-label="Imagen"><img id="lbImg" alt=""><button class="key" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></dialog>
 <dialog id="vozD" class="sheet" aria-labelledby="vozT">
   <div class="grab"></div>
   <div class="dh"><button class="key" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button><h2 id="vozT">Audio con tu voz</h2></div>
   <div class="db">
     <div class="gt">Tu voz</div>
-    <div class="grp"><div class="rw"><span class="rb"><span class="lb" id="vozRefN">Sin audio</span><label class="btn sm">Elegir audio<input type="file" id="vozRefF" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.webm" hidden></label></span></div></div>
+    <div class="grp">
+      <div class="rw"><span class="rb"><span class="lb" id="vozRefN">Sin voz</span><span class="vbtns"><button class="btn sm pri" id="vozRec">Grabar</button><label class="btn sm">Subir audio<input type="file" id="vozRefF" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.webm" hidden></label></span></span></div>
+      <div class="rw" id="vozRecBox" hidden><span class="rb" style="display:block"><span class="lb">Lee la frase entera en voz alta, sin prisa:</span><span class="readme" id="vozRead"></span><span class="vrec"><span class="recdot"></span><span id="vozRecT">0 s</span><span class="sp"></span><button class="btn sm pri" id="vozRecStop">Terminar</button></span></span></div>
+      <label class="rw" id="vozRefTxtBox" hidden><span class="rb" style="display:block"><span class="lb">Lo que dices en el audio</span><textarea class="ta" id="vozRefTxt" rows="2" placeholder="Escríbelo tal cual, para que la voz se aprenda bien"></textarea></span></label>
+    </div>
     <div class="gt">Texto</div>
     <div class="grp"><textarea class="ta" id="vozTxt" maxlength="3000" placeholder="Lo que quieres que diga tu voz"></textarea></div>
+    <div class="gt">Dónde se crea</div>
+    <div class="grp"><div class="rw seg2" role="radiogroup" aria-label="Dónde se crea el audio"><button type="button" data-vm="dev" role="radio">En este dispositivo</button><button type="button" data-vm="pc" role="radio">En tu PC</button></div></div>
+    <div class="gc" id="vozModeNote"></div>
     <div id="vozTokBox" hidden>
       <div class="gt">Token de Hugging Face</div>
       <div class="grp"><label class="rw"><span class="rb"><input class="fi" type="password" id="vozTok" placeholder="hf_…" autocomplete="off" spellcheck="false"></span></label></div>
       <div class="gc">Acepta las condiciones de <a href="https://huggingface.co/neuphonic/neutts-nano-spanish" target="_blank" rel="noopener">neutts-nano-spanish</a> y <a href="https://huggingface.co/neuphonic/neucodec" target="_blank" rel="noopener">neucodec</a> y crea un <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">token de lectura</a>. Se guarda solo en tu PC.</div>
     </div>
     <div class="btnrow" style="padding-left:0;align-items:center"><button class="btn pri" id="vozGo">Crear audio</button><button class="btn" id="vozStop" hidden>Parar</button><span class="note" id="vozSt" aria-live="polite"></span></div>
+    <div class="bar" id="vozBar" hidden><i></i></div>
     <div id="vozOut" hidden><audio id="vozA" controls style="width:100%"></audio><div class="btnrow" style="padding-left:0"><a class="btn" id="vozDl" download="voz.mp3" style="text-decoration:none">Descargar .mp3</a></div></div>
-    <div class="gc">NeuTTS Nano Spanish funciona en tu PC (con el .bat abierto). Hacen falta al menos 3 segundos hablando; se usan los primeros 15.</div>
   </div>
 </dialog>
 <dialog id="setD" class="sheet" aria-labelledby="setT">
@@ -464,7 +473,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const toast=(t,ms=2600)=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms)};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const ICON={"copy": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg>", "edit": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z\"/></svg>", "redo": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>", "del": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6\"/></svg>", "share": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13\"/></svg>", "stop": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"7\" y=\"7\" width=\"10\" height=\"10\" rx=\"1.5\"/></svg>", "send": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12 7-7 7 7M12 19V5\"/></svg>", "dots": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>", "ren": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20h9\"/><path d=\"M16.4 3.6a1 1 0 0 1 3 3L7.4 18.6a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z\"/></svg>", "file": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/></svg>", "tok": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 15h16M6 15v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M9 10V8M15 10V8\"/></svg>", "clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>", "gauge": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/></svg>", "voz": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 5 6 9H2v6h4l5 4z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14\"/></svg>", "dl": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12m-5-5 5 5 5-5M5 21h14\"/></svg>"};
+const ICON={"copy": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg>", "edit": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z\"/></svg>", "redo": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>", "del": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6\"/></svg>", "share": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13\"/></svg>", "stop": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"7\" y=\"7\" width=\"10\" height=\"10\" rx=\"1.5\"/></svg>", "send": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12 7-7 7 7M12 19V5\"/></svg>", "dots": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>", "ren": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20h9\"/><path d=\"M16.4 3.6a1 1 0 0 1 3 3L7.4 18.6a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z\"/></svg>", "file": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/></svg>", "tok": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 15h16M6 15v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M9 10V8M15 10V8\"/></svg>", "clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>", "gauge": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/></svg>", "voz": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 5 6 9H2v6h4l5 4z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14\"/></svg>", "dl": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12m-5-5 5 5 5-5M5 21h14\"/></svg>", "img": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21\"/></svg>"};
 
 /* ---------- conexión con tu IA (URL y clave) ---------- */
 try{const q=new URLSearchParams(location.search),u=q.get('ai'),k=q.get('k');if(u){const c=LS.get('chat_ai',{});c.url=u;if(k)c.key=k;LS.set('chat_ai',c);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
@@ -548,21 +557,23 @@ function msgHtml(m,i,live){
   if(m.note)h+=`<p class="note">${esc(m.note)}</p>`;
   if(m.error)h+=`<div class="err">${esc(m.error)}</div>`;
   if(!live&&m.stats){const st=m.stats;h+=`<div class="stats"><span title="Tokens generados">${ICON.tok}${st.n} tokens</span><span title="Tiempo">${ICON.clock}${st.s.toFixed(1)}s</span>${st.tps?`<span title="Velocidad">${ICON.gauge}${st.tps.toFixed(2)} tk/s</span>`:''}</div>`}
-  if(m.gen==='img'){h+=`<div class="genimg">${(m.images||[]).map(u=>`<img src="${esc(u)}" alt="${esc(m.prompt||'')}">`).join('')}</div>`;if(!live)h+=`<div class="acts"><button class="ib" data-a="imgdl" aria-label="Descargar">${ICON.dl}</button><button class="ib" data-a="imgredo" aria-label="Otra imagen">${ICON.redo}</button><button class="ib" data-a="del" aria-label="Borrar">${ICON.del}</button></div>`;return h+'</div>'}
+  if(m.gen==='img'){h+=`<div class="genimg">${(m.images||[]).map(u=>`<img src="${esc(u)}" alt="${esc(m.prompt||'')}" data-full="1">`).join('')}</div>`;if(!live)h+=`<div class="acts">${(m.images||[]).length?`<button class="ib" data-a="imgdl" aria-label="Descargar la imagen">${ICON.dl}</button>`:''}<button class="ib" data-a="imgredo" aria-label="Crear otra">${ICON.redo}</button><button class="ib" data-a="del" aria-label="Borrar">${ICON.del}</button></div>`;return h+'</div>'}
   if(!live)h+=`<div class="acts"><button class="ib" data-a="copy" aria-label="Copiar">${ICON.copy}</button><button class="ib" data-a="voz" aria-label="Escuchar con tu voz">${ICON.voz}</button><button class="ib" data-a="redo" aria-label="Volver a generar">${ICON.redo}</button><button class="ib" data-a="share" aria-label="Compartir">${ICON.share}</button><button class="ib" data-a="del" aria-label="Borrar">${ICON.del}</button></div>`;
   return h+'</div>'}
-function renderMsgs(){const el=$('#msgs'),empty=!CUR||!CUR.messages.length;$('#app').classList.toggle('empty',empty);$('#title').textContent=empty?'':CUR.title;if(empty){el.innerHTML=`<div class="hello"><h1>${CUR&&CUR.hw?'Deberes':'Hola'}</h1><p>${CUR&&CUR.hw?'Sube el PDF o la foto de los ejercicios':'Escribe un mensaje o sube archivos para empezar'}</p></div>`;return}
+function renderMsgs(){const el=$('#msgs'),empty=!CUR||!CUR.messages.length;$('#app').classList.toggle('empty',empty);$('#title').textContent=empty?'':CUR.title;if(empty){el.innerHTML=`<div class="hello"><h1>${CUR&&CUR.hw?'Deberes':IMGMODE?'Crear imagen':'Hola'}</h1><p>${CUR&&CUR.hw?'Sube el PDF o la foto de los ejercicios':IMGMODE?'Describe la imagen que quieres y envía':'Escribe un mensaje o sube archivos para empezar'}</p>${CUR&&CUR.hw||IMGMODE?'':`<div class="sug"><button class="btn" data-sug="img">${ICON.img}Crear una imagen</button><button class="btn" data-sug="voz">${ICON.voz}Audio con tu voz</button></div>`}</div>`;return}
   el.innerHTML=CUR.messages.map((m,i)=>msgHtml(m,i,BUSY&&BUSY.msg===m)).join('');el.querySelectorAll('.md').forEach(enhance);toBottom(true)}
 let stick=true;$('#scroll').addEventListener('scroll',()=>{const s=$('#scroll');stick=s.scrollHeight-s.scrollTop-s.clientHeight<80});
 const toBottom=force=>{if(force||stick){const s=$('#scroll');s.scrollTop=s.scrollHeight}};
 let raf=0;function renderLive(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!BUSY)return;const i=CUR.messages.indexOf(BUSY.msg),node=$(`#msgs .m[data-i="${i}"]`),html=msgHtml(BUSY.msg,i,true);
   if(node){const t=document.createElement('div');t.innerHTML=html;const nn=t.firstElementChild;const od=node.querySelector('details.think');if(od&&nn.querySelector('details.think'))nn.querySelector('details.think').open=od.open;node.replaceWith(nn);enhance(nn)}else renderMsgs();toBottom()})}
 $('#msgs').addEventListener('click',async e=>{
+  const sg=e.target.closest('[data-sug]');if(sg){if(sg.dataset.sug==='img')imgMode(true);else vozOpen(null);return}
+  const fi=e.target.closest('img[data-full]');if(fi){$('#lbImg').src=fi.src;$('#lbD').showModal();return}
   const b=e.target.closest('[data-a]');if(!b||!CUR)return;const i=+b.closest('.m').dataset.i,m=CUR.messages[i];if(!m)return;
   if(b.dataset.a==='copy'){navigator.clipboard.writeText(splitThink(m.content).main||m.content).then(()=>toast('Copiado'),()=>{})}
   if(b.dataset.a==='voz'){vozOpen((splitThink(m.content).main||m.content).replace(/```[\s\S]*?```/g,' ').replace(/[*_#>`|~]+/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\$+([^$]*)\$+/g,'$1').trim(),true);return}
-  if(b.dataset.a==='imgdl'){const a=document.createElement('a');a.href=(m.images||[])[0];a.download='imagen.jpg';a.click();return}
-  if(b.dataset.a==='imgredo'){imgOpen(m.prompt||'',true);return}
+  if(b.dataset.a==='imgdl'){const a=document.createElement('a');a.href=(m.images||[]).slice(-1)[0];a.download='imagen.jpg';a.click();return}
+  if(b.dataset.a==='imgredo'){imgGen(m);return}
   if(b.dataset.a==='share'){const t=splitThink(m.content).main||m.content;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>{});return}
   if(BUSY)return toast('Espera a que termine o páralo.');
   if(b.dataset.a==='edit'){const t=await ask('Editar mensaje','Cambia el mensaje y se volverá a responder desde aquí:',m.content,true);if(t==null)return;m.content=t;CUR.messages.length=i+1;await save();renderMsgs();generate()}
@@ -606,11 +617,12 @@ inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposi
 function updSend(){const b=$('#send');if(BUSY){b.innerHTML=ICON.stop;b.setAttribute('aria-label','Parar');b.disabled=false}else{b.innerHTML=ICON.send;b.setAttribute('aria-label','Enviar');b.disabled=!inp.value.trim()&&!ATT.length}}
 $('#send').onclick=()=>BUSY?stopGen():send();
 const tgl=(id,key)=>{const b=$(id);b.setAttribute('aria-pressed',SET[key]);b.onclick=()=>{SET[key]=!SET[key];saveSet();b.setAttribute('aria-pressed',SET[key])}};tgl('#tgWeb','web');tgl('#tgMcp','mcp');
-function hwSync(){$('#tgHw').setAttribute('aria-pressed',!!(CUR&&CUR.hw));$('#hwChip').hidden=!(CUR&&CUR.hw);if(CUR&&!CUR.messages.length)renderMsgs();$('#inp').placeholder=CUR&&CUR.hw?'Sube el PDF o la foto de los ejercicios (o escríbelos)…':'Escribe un mensaje…'}
+function hwSync(){$('#tgHw').setAttribute('aria-pressed',!!(CUR&&CUR.hw));$('#hwChip').hidden=!(CUR&&CUR.hw);if(CUR&&!CUR.messages.length)renderMsgs();$('#inp').placeholder=CUR&&CUR.hw?'Sube el PDF o la foto de los ejercicios (o escríbelos)…':'Escribe un mensaje…';if(IMGMODE)imgModeSync()}
 $('#hwChip').onclick=()=>$('#tgHw').click();
 $('#tgHw').onclick=async()=>{if(!CUR)openConv(newConv());CUR.hw=!CUR.hw;hwSync();if(CUR.hw)toast('Modo deberes: resuelve los ejercicios como un alumno, sin negritas ni formato de IA.',3500);if(CUR.messages.length)await save()};
 async function save(){if(!CUR)return;CUR.updated=Date.now();if(!CONVS.includes(CUR))CONVS.unshift(CUR);CONVS.sort((a,b)=>b.updated-a.updated);const plain=JSON.parse(JSON.stringify(CUR,(k,v)=>k==='queue'||k==='loading'?undefined:v));await DB.put(plain);renderSide()}
-async function send(){const t=inp.value.trim();if((!t&&!ATT.length)||BUSY)return;if(!base()&&!isLocal($('#modelSel').value)){openSettings();toast('Pon la URL y la clave de tu IA, o elige un modelo «En este dispositivo».',4000);return}
+async function send(){const t=inp.value.trim();if((!t&&!ATT.length)||BUSY)return;
+  if(t&&!ATT.length){const d=IMGMODE?imgIntent(t)||t:imgIntent(t);if(d){imageFlow(t,d);return}}if(!base()&&!isLocal($('#modelSel').value)){openSettings();toast('Pon la URL y la clave de tu IA, o elige un modelo «En este dispositivo».',4000);return}
   if(!CUR)CUR=newConv();const m={role:'user',content:t,images:ATT.filter(a=>a.kind==='img').map(a=>a.data),files:ATT.filter(a=>a.kind==='file').map(a=>({name:a.name,text:a.text})),pdfImgs:ATT.flatMap(a=>a.pages||[])};
   CUR.messages.push(m);if(CUR.title==='Nueva conversación')CUR.title=(t||m.files[0]?.name||'Imagen').replace(/\s+/g,' ').slice(0,60);
   inp.value='';ATT=[];renderAtt();autosize();await save();renderMsgs();generate()}
@@ -668,7 +680,7 @@ Escribe como una persona, no como una IA:
 function apiMessages(live){const hw=CUR&&CUR.hw,sys=[`Hoy es ${new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} y son las ${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}.`,hw?HW_GUIDE:'Responde en el idioma del usuario. Usa Markdown cuando ayude (listas, tablas, código) y LaTeX entre $…$ para fórmulas.',
     (SET.web&&!isLocal($('#modelSel').value)?(hw?'Si necesitas comprobar un dato, puedes usar buscar_en_internet, pero no pongas enlaces ni fuentes en la respuesta.':'Si te preguntan algo actual o que no sepas seguro, usa buscar_en_internet y, si hace falta, leer_pagina; después cita las fuentes con enlaces.'):''),SET.sys].filter(Boolean).join('\n');
   const out=[{role:'system',content:sys}];
-  for(const m of CUR.messages){if(m.gen)continue;if(m.role==='user'){let text=m.content||(hw?'Resuelve todos los ejercicios.':'');for(const f of m.files||[])text+=`\n\n[Archivo «${f.name}»]\n${f.text}`;
+  for(const m of CUR.messages){if(m.gen||m.img)continue;if(m.role==='user'){let text=m.content||(hw?'Resuelve todos los ejercicios.':'');for(const f of m.files||[])text+=`\n\n[Archivo «${f.name}»]\n${f.text}`;
       if(msgImgs(m).length&&!NOIMG)out.push({role:'user',content:[{type:'text',text:text||'Mira la imagen.'},...msgImgs(m).map(u=>({type:'image_url',image_url:{url:u}}))]});else out.push({role:'user',content:text})}
     else if(m.role==='assistant'){for(const r of m.rounds||[]){out.push({role:'assistant',content:r.content||'',tool_calls:r.calls.map(c=>({id:c.id,type:'function',function:{name:c.name,arguments:c.args||'{}'}}))});for(const c of r.calls)out.push({role:'tool',tool_call_id:c.id,content:String(c.result??'')})}
       if(m===live)continue;const t=splitThink(m.content).main;if(t||!(m.rounds||[]).length)out.push({role:'assistant',content:t})}}
@@ -712,8 +724,92 @@ function localErr(e){const m=String(e&&e.message||e);
   if(/fetch|network|download|Failed to/i.test(m))return'No se pudo descargar el modelo. Comprueba tu conexión a internet y vuelve a intentarlo (seguirá por donde iba).';
   if(/space|quota/i.test(m))return'No hay espacio libre en el dispositivo para guardar el modelo.';
   return'El modelo de este dispositivo ha fallado: '+m}
-/* ---------- audio con tu voz: NeuTTS Nano Spanish en el PC (la misma puerta que Scrito) ---------- */
-const VZ={ctl:null,url:null};
+/* ---------- voz en este dispositivo: NeuTTS Nano Spanish (llama.cpp en el navegador con wllama) + NeuCodec (ONNX Runtime Web) + eSpeak NG ---------- */
+const VL={
+  ortU:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.webgpu.min.mjs',
+  wlU:'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/',
+  esU:'https://cdn.jsdelivr.net/npm/espeak-ng@1.0.2/dist/',
+  gguf:{repo:'mradermacher/neutts-nano-spanish-GGUF',file:'neutts-nano-spanish.Q8_0.gguf',mb:253},
+  decU:'https://huggingface.co/danyalmalik/NeuTTS-Air-ONNX-WebGPU/resolve/main/onnx/codec_decoder.onnx',decMb:135,
+  /* codificador de NeuralCodecs/neucodec-encoder-ONNX con las multiplicaciones en int8 y las convoluciones en fp16 (550 MB en vez de 1,8 GB), en 6 partes */
+  encU:'https://drac311.github.io/ai-chat-god/modelos/neucodec-enc/',encParts:[95000000,95000000,95000000,95000000,95000000,75136506],encMb:550,
+  cache:'voz-local',sp0:128262,ort:null,wl:null,wlLib:null,dec:null,esFn:null,esMod:null,mel:null,win:null};
+VL.sayMb=()=>VL.gguf.mb+VL.decMb+20;
+async function vlGet(url,prog,signal){let c=null;try{c=await caches.open(VL.cache)}catch(e){}
+  if(c){const h=await c.match(url);if(h){prog&&prog(1);return new Uint8Array(await h.arrayBuffer())}}
+  const r=await fetch(url,{signal});if(!r.ok)throw Object.assign(new Error('No se pudo descargar el modelo de voz (error '+r.status+').'),{shown:1});
+  const total=+r.headers.get('content-length')||0;if(c){c.put(url,r.clone()).catch(()=>{})}
+  if(!total||!r.body)return new Uint8Array(await r.arrayBuffer());
+  const out=new Uint8Array(total),rd=r.body.getReader();let got=0;for(;;){const{value,done}=await rd.read();if(done)break;if(got+value.length>total)throw new Error('Descarga incompleta');out.set(value,got);got+=value.length;prog&&prog(got/total)}
+  return got===total?out:out.slice(0,got)}
+async function vlGetParts(base,sizes,prog,signal){const total=sizes.reduce((a,b)=>a+b,0),out=new Uint8Array(total);let off=0;
+  for(let i=0;i<sizes.length;i++){const p=await vlGet(base+'part'+i,f=>prog((off+sizes[i]*f)/total),signal);if(p.length!==sizes[i])throw Object.assign(new Error('El modelo de voz se ha descargado mal. Vuelve a probar.'),{shown:1});out.set(p,off);off+=p.length}
+  return out}
+async function vlCached(){try{const c=await caches.open(VL.cache);return!!(await c.match(VL.decU))}catch(e){return false}}
+async function vlOrt(){if(!VL.ort){VL.ort=await import(VL.ortU);if((await vlEp())[0]==='wasm')VL.ort.env.wasm.proxy=true}return VL.ort} // sin WebGPU, en un hilo aparte para no congelar la página
+async function vlEp(){try{if(navigator.gpu&&await navigator.gpu.requestAdapter())return['webgpu','wasm']}catch(e){}return['wasm']}
+/* eSpeak NG (español) para pasar el texto a fonemas, como hace NeuTTS */
+async function vlEspeak(text){
+  if(!VL.esFn){VL.esFn=(await import(VL.esU+'espeak-ng.js')).default;VL.esMod=await WebAssembly.compileStreaming(fetch(VL.esU+'espeak-ng.wasm'))}
+  const m=await VL.esFn({arguments:['--phonout','o','-q','--ipa','-v','es',text],print:()=>{},printErr:()=>{},
+    instantiateWasm:(imp,ok)=>{WebAssembly.instantiate(VL.esMod,imp).then(i=>ok(i,VL.esMod));return{}}});
+  let o='';try{o=m.FS.readFile('o',{encoding:'utf8'})}catch(e){}return o.replace(/\s+/g,' ').trim()}
+const VL_MARKS=/[;:,.!?¡¿—…"«»“”(){}\[\]]+/g;
+async function vlPhon(text){text=String(text).normalize('NFKC').replace(/[‘’]/g,"'").replace(/[“”]/g,'"');const parts=[];let cur=0;
+  for(const m of text.matchAll(VL_MARKS)){const ch=text.slice(cur,m.index);if(ch.trim())parts.push(await vlEspeak(ch.trim()));parts.push({mark:m[0]});cur=m.index+m[0].length}
+  const rest=text.slice(cur);if(rest.trim())parts.push(await vlEspeak(rest.trim()));
+  let out='';for(let i=0;i<parts.length;i++){const p=parts[i];if(typeof p==='string'){if(!p)continue;if(out&&!/\s$/.test(out)&&!(i>0&&typeof parts[i-1]==='object'&&/[¡¿(«“"\[{]$/.test(parts[i-1].mark)))out+=' ';out+=p}else{out=out.replace(/\s+$/,'');const k=p.mark;if(/^[¡¿(«“\[{]/.test(k)&&out)out+=' ';out+=k}}
+  return out.replace(/\s+/g,' ').trim()}
+/* características de w2v-BERT (SeamlessM4TFeatureExtractor): banco de filtros mel al estilo Kaldi, normalizado */
+function vlMel(){if(VL.mel)return VL.mel;const nb=257,nm=80,mel=f=>1127*Math.log(1+f/700),lo=mel(20),hi=mel(8000),cf=[];for(let i=0;i<nm+2;i++)cf.push(lo+(hi-lo)*i/(nm+1));
+  const ff=[];for(let k=0;k<nb;k++)ff.push(mel(16000/((nb-1)*2)*k));const M=new Float64Array(nb*nm);
+  for(let k=0;k<nb;k++)for(let j=0;j<nm;j++){const d=-(cf[j]-ff[k])/(cf[j+1]-cf[j]),u=(cf[j+2]-ff[k])/(cf[j+2]-cf[j+1]);M[k*nm+j]=Math.max(0,Math.min(d,u))}
+  const w=new Float64Array(400);for(let n=0;n<400;n++)w[n]=Math.pow(.5-.5*Math.cos(2*Math.PI*n/399),.85);VL.mel=M;VL.win=w;return M}
+function vlFft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],k=i+j+len/2,vr=re[k]*cr-im[k]*ci,vi=re[k]*ci+im[k]*cr;re[i+j]=ur+vr;im[i+j]=ui+vi;re[k]=ur-vr;im[k]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function vlFeatures(y){const M=vlMel(),w=VL.win,nf=1+Math.floor((y.length-400)/160),F=[];const re=new Float64Array(512),im=new Float64Array(512);
+  for(let f=0;f<nf;f++){re.fill(0);im.fill(0);let s=0;for(let n=0;n<400;n++){re[n]=y[f*160+n]*32768;s+=re[n]}s/=400;for(let n=0;n<400;n++)re[n]-=s;
+    for(let n=399;n>=1;n--)re[n]-=.97*re[n-1];re[0]*=.03;for(let n=0;n<400;n++)re[n]*=w[n];vlFft(re,im);
+    const p=new Float64Array(257);for(let k=0;k<257;k++)p[k]=re[k]*re[k]+im[k]*im[k];const row=new Float64Array(80);
+    for(let j=0;j<80;j++){let a=0;for(let k=0;k<257;k++)a+=M[k*80+j]*p[k];row[j]=Math.log(Math.max(1.192092955078125e-07,a))}F.push(row)}
+  for(let j=0;j<80;j++){let m=0;for(const r of F)m+=r[j];m/=F.length;let v=0;for(const r of F)v+=(r[j]-m)**2;v/=Math.max(1,F.length-1);const sd=Math.sqrt(v+1e-7);for(const r of F)r[j]=(r[j]-m)/sd}
+  if(F.length%2)F.push(new Float64Array(80).fill(1));const T=F.length/2,out=new Float32Array(T*160);for(let t=0;t<T;t++){out.set(F[2*t],t*160);out.set(F[2*t+1],t*160+80)}return{data:out,T}}
+/* tu voz (16 kHz) → códigos NeuCodec; el codificador pesa 1,8 GB y solo se usa una vez por voz */
+async function vlEncode(wav16,prog,signal){const ort=await vlOrt();let y=Float32Array.from(wav16.subarray(0,Math.min(wav16.length,16000*12)));const pad=320-(y.length%320),yy=new Float32Array(y.length+pad);yy.set(y);y=yy;
+  const bytes=await vlGetParts(VL.encU,VL.encParts,f=>prog(f<1?`Descargando lo que aprende tu voz: ${Math.round(VL.encMb*f)} de ${VL.encMb} MB. Solo una vez.`:'Aprendiendo tu voz…',f<1?f:null),signal);
+  prog('Aprendiendo tu voz…',null);let s=null;
+  try{s=await ort.InferenceSession.create(bytes,{executionProviders:await vlEp(),graphOptimizationLevel:'all'})}catch(e){s=await ort.InferenceSession.create(bytes,{executionProviders:['wasm']})}
+  try{const ft=vlFeatures(y),r=await s.run({audio:new ort.Tensor('float32',y,[1,1,y.length]),input_features:new ort.Tensor('float32',ft.data,[1,ft.T,160])});
+    return Array.from(r.fsq_codes.data,Number)}finally{try{await s.release()}catch(e){}}}
+async function vlLoad(prog,signal){
+  if(!VL.wl){if(!VL.wlLib){VL.wlLib=await import(VL.wlU+'esm/index.js');VL.wlCdn=(await import(VL.wlU+'esm/wasm-from-cdn.js')).default}
+    const w=new VL.wlLib.Wllama(VL.wlCdn,{logger:VL.wlLib.LoggerWithoutDebug,suppressNativeLog:true,parallelDownloads:2});
+    await w.loadModelFromUrl(VL.gguf.url||`https://huggingface.co/${VL.gguf.repo}/resolve/main/${VL.gguf.file}`,{n_ctx:2048,n_batch:512,signal,progressCallback:({loaded,total})=>prog(loaded<total?`Descargando la voz: ${Math.round(loaded/1e6)} de ${Math.round(total/1e6)} MB. Solo la primera vez.`:'Cargando la voz…',loaded<total?loaded/total*.7:null)});VL.wl=w}
+  if(!VL.dec){const ort=await vlOrt(),b=await vlGet(VL.decU,f=>prog(f<1?`Descargando la voz: ${Math.round(VL.decMb*f)} de ${VL.decMb} MB. Solo la primera vez.`:'Cargando la voz…',f<1?.7+.3*f:null),signal);
+    try{VL.dec=await ort.InferenceSession.create(b,{executionProviders:await vlEp()})}catch(e){VL.dec=await ort.InferenceSession.create(b,{executionProviders:['wasm']})}}}
+function vlChunks(text,maxc=170){text=text.replace(/\s+/g,' ').trim();const out=[];let cur='';
+  for(let s of text.split(/(?<=[.!?…;:])\s+/)){while(s.length>maxc){let cut=Math.max(s.lastIndexOf(', ',maxc),s.lastIndexOf(' ',maxc));if(cut<maxc/3)cut=maxc;if(cur){out.push(cur);cur=''}out.push(s.slice(0,cut+1).trim());s=s.slice(cut+1).trim()}
+    if(cur&&cur.length+1+s.length>maxc){out.push(cur);cur=s}else cur=(cur+' '+s).trim()}
+  if(cur)out.push(cur);return out.filter(c=>/[\p{L}\p{N}]/u.test(c))}
+/* crea el audio (24 kHz) del texto con tu voz: ref={codes,text} */
+async function vlSpeak(text,ref,prog,signal){await vlLoad(prog,signal);const ort=VL.ort,refPh=await vlPhon(ref.text),codes=ref.codes.slice(0,600).map(c=>`<|speech_${c}|>`).join('');
+  const parts=vlChunks(text),outs=[];
+  for(let i=0;i<parts.length;i++){if(signal&&signal.aborted)throw Object.assign(new Error('Parado'),{name:'AbortError'});
+    prog(parts.length>1?`Creando el audio (${i+1} de ${parts.length})…`:'Creando el audio…',parts.length>1?i/parts.length:null);
+    const ph=await vlPhon(parts[i]),prompt=`user: Convert the text to speech:<|TEXT_PROMPT_START|>${refPh} ${ph}<|TEXT_PROMPT_END|>\nassistant:<|SPEECH_GENERATION_START|>${codes}`;
+    // los tokens de voz no se ven como texto: se leen sus números (logprobs) y se paran en <|SPEECH_GENERATION_END|> (el fin del modelo)
+    const r=await VL.wl.createCompletion({prompt,max_tokens:Math.min(1400,Math.max(150,ph.length*7)),temperature:1,top_k:50,logprobs:1,abortSignal:signal});
+    const lp=(r.choices&&r.choices[0]&&r.choices[0].logprobs&&r.choices[0].logprobs.content)||[],ids=[];
+    for(const t of lp){const c=t.id-VL.sp0;if(c<0||c>=65536)break;ids.push(c)}
+    if(ids.length<5)continue;const d=await VL.dec.run({codes:new ort.Tensor('int32',Int32Array.from(ids),[1,1,ids.length])});
+    outs.push(Float32Array.from(d.audio.data));try{d.audio.dispose&&d.audio.dispose()}catch(e){}}
+  if(!outs.length)throw Object.assign(new Error('No ha salido audio. Prueba con otro texto.'),{shown:1});
+  const gap=Math.round(24000*.28),n=outs.reduce((a,o)=>a+o.length,0)+gap*(outs.length-1),y=new Float32Array(n);let o=0;
+  outs.forEach((a,i)=>{y.set(a,o);o+=a.length+(i<outs.length-1?gap:0)});let pk=0;for(const v of y)pk=Math.max(pk,Math.abs(v));if(pk>.99)for(let i=0;i<n;i++)y[i]*=.99/pk;return y}
+async function vlFree(){try{if(VL.wl)await VL.wl.exit()}catch(e){}VL.wl=null;try{if(VL.dec)await VL.dec.release()}catch(e){}VL.dec=null;try{await caches.delete(VL.cache)}catch(e){}}
+
+/* ---------- audio con tu voz: en este dispositivo (NeuTTS Nano Spanish en el navegador) o en tu PC (la puerta de Scrito) ---------- */
+const VZ={ctl:null,url:null,rec:null};
 function wavEnc(f,sr){const n=f.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,f[i]))*32767,true);return b}
@@ -724,108 +820,129 @@ const ab64=ab=>{const u=new Uint8Array(ab);let t='';for(let i=0;i<u.length;i+=32
 const loadJs=u=>new Promise((ok,ko)=>{if(document.querySelector(`script[src="${u}"]`)&&window.lamejs)return ok();const t=document.createElement('script');t.src=u;t.onload=ok;t.onerror=()=>ko(new Error('No se pudo cargar '+u));document.head.appendChild(t)});
 async function mp3Enc(ab){await loadJs('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js');const{sr,pcm}=wavDec(ab),enc=new window.lamejs.Mp3Encoder(1,sr,sr>=32000?128:96),out=[];
   for(let i=0;i<pcm.length;i+=1152){const d=enc.encodeBuffer(pcm.subarray(i,i+1152));if(d.length)out.push(new Uint8Array(d))}const e=enc.flush();if(e.length)out.push(new Uint8Array(e));return new Blob(out,{type:'audio/mpeg'})}
-/* tu voz se pasa aquí a WAV de 16 kHz y un canal (lo que pide NeuTTS), 15 s como mucho, y se guarda en este navegador */
-async function vozPrep(f){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();let buf;try{buf=await ac.decodeAudioData(await f.arrayBuffer())}catch(e){throw Object.assign(new Error('No se puede leer ese audio. Prueba con un .mp3, .m4a o .wav.'),{shown:1})}finally{try{ac.close()}catch(e){}}
-  const len=Math.min(buf.duration,20),oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(len*16000)),16000),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start(0);
-  const r=await oc.startRendering();return{wav:ab64(wavEnc(r.getChannelData(0),16000)),dur:buf.duration,name:f.name}}
+/* el audio se pasa a 16 kHz y un canal, sin el silencio del principio y del final, 15 s como mucho */
+async function audio16(blob){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();let buf;try{buf=await ac.decodeAudioData(await blob.arrayBuffer())}catch(e){throw Object.assign(new Error('No se puede leer ese audio. Prueba con un .mp3, .m4a o .wav.'),{shown:1})}finally{try{ac.close()}catch(e){}}
+  const len=Math.min(buf.duration,40),oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(len*16000)),16000),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start(0);
+  let y=(await oc.startRendering()).getChannelData(0);const fr=320,n=Math.floor(y.length/fr),e=new Float32Array(n);let mx=0;for(let i=0;i<n;i++){let a=0;for(let k=0;k<fr;k++)a+=y[i*fr+k]**2;e[i]=Math.sqrt(a/fr);mx=Math.max(mx,e[i])}
+  const th=Math.max(mx*.05,1e-3);let a=0,b=n-1;while(a<n&&e[a]<th)a++;while(b>a&&e[b]<th)b--;y=y.slice(Math.max(0,a*fr-2400),Math.min(y.length,(b+1)*fr+3200)).slice(0,16000*15);
+  let pk=0;for(const v of y)pk=Math.max(pk,Math.abs(v));if(pk>0&&pk<.5)y=y.map(v=>v*(.5/pk));return y}
+const VOZ_FRASE='Hola, esta es mi voz. La grabo para que la aplicación aprenda cómo hablo.';
 const vozRef=()=>LS.get('chat_voz',null);
-function vozRefSync(){const r=vozRef();$('#vozRefN').textContent=r?`${r.name} · ${Math.round(r.dur)} s`:'Sin audio: elige uno en el que hables 3–15 segundos'}
-function vozOpen(text,auto){$('#vozTxt').value=text!=null?text:($('#vozTxt').value||inp.value.trim());vozRefSync();$('#vozD').showModal();if(auto&&vozRef()&&$('#vozTxt').value.trim())vozRun()}
+function vozSave(r){try{localStorage.setItem('chat_voz',JSON.stringify(r));return true}catch(e){$('#vozSt').textContent='No cabe en este navegador. Prueba con un audio más corto.';return false}}
+async function vozSetRef(blob,name,text){const y=await audio16(blob),dur=y.length/16000;if(dur<3){$('#vozSt').textContent='Se oye muy poco: hacen falta al menos 3 segundos hablando.';return}
+  if(vozSave({wav:ab64(wavEnc(y,16000)),dur,name,text:text||''})){vozRefSync();$('#vozSt').textContent=text?'Voz guardada.':'Voz guardada. Escribe abajo lo que dices en el audio.'}}
+function vozRefSync(){const r=vozRef();$('#vozRefN').textContent=r?`${r.name} · ${Math.round(r.dur)} s`:'Sin voz: graba unos segundos';$('#vozRec').textContent=r?'Volver a grabar':'Grabar';
+  $('#vozRefTxtBox').hidden=!r||r.name==='Grabación';if(r&&r.name!=='Grabación')$('#vozRefTxt').value=r.text||''}
+const vozMode=()=>SET.vozMode==='pc'&&base()?'pc':'dev';
+function vozModeSync(){const m=vozMode();$$('#vozD [data-vm]').forEach(b=>{b.setAttribute('aria-checked',b.dataset.vm===m);if(b.dataset.vm==='pc')b.disabled=!base()});
+  $('#vozModeNote').textContent=m==='pc'?'Usa NeuTTS en tu PC (con el .bat abierto). Va más rápido y no gasta memoria aquí.':`Funciona aquí mismo, sin PC. La primera vez descarga ${VL.sayMb()} MB, y al aprender una voz nueva otros ${VL.encMb} MB que se usan solo ese momento. Necesita menos de 2 GB de memoria.`}
+$$('#vozD [data-vm]').forEach(b=>b.onclick=()=>{SET.vozMode=b.dataset.vm;saveSet();vozModeSync()});
+function vozOpen(text,auto){$('#vozTxt').value=text!=null?text:($('#vozTxt').value||inp.value.trim());vozRefSync();vozModeSync();$('#vozSt').textContent='';$('#vozBar').hidden=true;$('#vozD').showModal();if(auto&&vozRef()&&$('#vozTxt').value.trim())vozRun()}
 $('#vozR').onclick=()=>{$('#addD').close();vozOpen(inp.value.trim()||null)};
-$('#vozRefF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#vozSt').textContent='Leyendo el audio…';
-  try{const r=await vozPrep(f);if(r.dur<3){$('#vozSt').textContent='El audio es muy corto: hacen falta al menos 3 segundos hablando.';return}
-    try{localStorage.setItem('chat_voz',JSON.stringify(r))}catch(_){$('#vozSt').textContent='No cabe en este navegador. Prueba con un audio más corto.';return}vozRefSync();$('#vozSt').textContent=''}
-  catch(err){$('#vozSt').textContent=err.shown?err.message:'No se puede leer ese audio.'}};
+$('#vozRefF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#vozSt').textContent='Leyendo el audio…';try{await vozSetRef(f,f.name,'')}catch(err){$('#vozSt').textContent=err.shown?err.message:'No se puede leer ese audio.'}};
+$('#vozRefTxt').onchange=()=>{const r=vozRef();if(r){r.text=$('#vozRefTxt').value.trim();delete r.codes;vozSave(r)}};
+$('#vozRec').onclick=async()=>{if(VZ.rec)return;let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}catch(e){$('#vozSt').textContent='Deja usar el micrófono para grabar tu voz (en el candado de la barra de direcciones).';return}
+  const mr=new MediaRecorder(st),ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);VZ.rec={mr,st,t0:Date.now(),tm:setInterval(()=>{const s=Math.floor((Date.now()-VZ.rec.t0)/1000);$('#vozRecT').textContent=s+' s';if(s>=20)$('#vozRecStop').click()},250)};
+  mr.onstop=async()=>{clearInterval(VZ.rec.tm);st.getTracks().forEach(t=>t.stop());VZ.rec=null;$('#vozRecBox').hidden=true;$('#vozSt').textContent='Guardando tu voz…';try{await vozSetRef(new Blob(ch,{type:mr.mimeType}),'Grabación',VOZ_FRASE)}catch(err){$('#vozSt').textContent=err.shown?err.message:'No se pudo guardar la grabación.'}};
+  $('#vozRead').textContent=VOZ_FRASE;$('#vozRecT').textContent='0 s';$('#vozRecBox').hidden=false;$('#vozSt').textContent='';mr.start()};
+$('#vozRecStop').onclick=()=>{if(VZ.rec&&VZ.rec.mr.state!=='inactive')VZ.rec.mr.stop()};
+$('#vozD').addEventListener('close',()=>{if(VZ.rec)$('#vozRecStop').click()});
 $('#vozStop').onclick=()=>{if(VZ.ctl)VZ.ctl.abort()};
 $('#vozGo').onclick=()=>vozRun();
-async function vozRun(){const st=t=>$('#vozSt').textContent=t,text=$('#vozTxt').value.trim(),ref=vozRef();if(VZ.ctl)return;
-  if(!ref)return st('Elige primero un audio con tu voz.');if(!text)return st('Escribe el texto.');
-  if(!base())return st('Hace falta tu PC: pon la URL y la clave en Ajustes (con el .bat abierto).');
-  const body={audio:ref.wav,text},tok=$('#vozTok').value.trim();if(tok)body.hf_token=tok;
-  VZ.ctl=new AbortController();$('#vozGo').disabled=true;$('#vozStop').hidden=false;st('Conectando con tu PC…');
-  try{const res=await fetch(base()+'/scrito/voz',{method:'POST',headers:headers(),body:JSON.stringify(body),signal:VZ.ctl.signal});
-    if(!res.ok){const t=await res.text();throw Object.assign(new Error(res.status===404?'Tu PC tiene una versión antigua del servidor: cierra el .bat y vuelve a abrir «Iniciar IA para Scrito.bat».':netErr(null,res,t)),{shown:1})}
-    const rd=res.body.getReader(),dec=new TextDecoder();let buf='',fin=null;
-    for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l)continue;let m;try{m=JSON.parse(l)}catch(e){continue}if(m.voz_estado)st(m.voz_estado);else if(m.error||m.audio)fin=m}}
-    if(!fin){try{fin=JSON.parse(buf)}catch(e){}}
-    if(!fin)throw Object.assign(new Error('Tu PC no ha devuelto el audio. Vuelve a probar.'),{shown:1});
-    if(fin.error){if(fin.error.code==='hf_token'){$('#vozTokBox').hidden=false;$('#vozTok').focus();throw Object.assign(new Error('NeuTTS necesita tu token de Hugging Face (solo la primera vez).'),{shown:1})}throw Object.assign(new Error(fin.error.message),{shown:1})}
-    st('Pasando a .mp3…');const mp3=await mp3Enc(b64buf(','+fin.audio));if(VZ.url)URL.revokeObjectURL(VZ.url);VZ.url=URL.createObjectURL(mp3);
-    $('#vozA').src=VZ.url;$('#vozDl').href=VZ.url;$('#vozOut').hidden=false;$('#vozTokBox').hidden=true;$('#vozTok').value='';st('Listo.');$('#vozA').play().catch(()=>{})}
-  catch(e){st(e.name==='AbortError'?'Parado.':e.shown?e.message:netErr(e))}
+async function vozPc(ref,text,st,signal){const body={audio:ref.wav,text},tok=$('#vozTok').value.trim();if(tok)body.hf_token=tok;st('Conectando con tu PC…');
+  const res=await fetch(base()+'/scrito/voz',{method:'POST',headers:headers(),body:JSON.stringify(body),signal});
+  if(!res.ok){const t=await res.text();throw Object.assign(new Error(res.status===404?'Tu PC tiene una versión antigua del servidor: cierra el .bat y vuelve a abrir «Iniciar IA para Scrito.bat».':netErr(null,res,t)),{shown:1})}
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',fin=null;
+  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l)continue;let m;try{m=JSON.parse(l)}catch(e){continue}if(m.voz_estado)st(m.voz_estado);else if(m.error||m.audio)fin=m}}
+  if(!fin){try{fin=JSON.parse(buf)}catch(e){}}
+  if(!fin)throw Object.assign(new Error('Tu PC no ha devuelto el audio. Vuelve a probar.'),{shown:1});
+  if(fin.error){if(fin.error.code==='hf_token'){$('#vozTokBox').hidden=false;$('#vozTok').focus();throw Object.assign(new Error('NeuTTS necesita tu token de Hugging Face (solo la primera vez).'),{shown:1})}throw Object.assign(new Error(fin.error.message),{shown:1})}
+  $('#vozTokBox').hidden=true;$('#vozTok').value='';return b64buf(','+fin.audio)}
+async function vozDev(ref,text,st,signal){if(!ref.text)throw Object.assign(new Error('Escribe lo que dices en el audio de tu voz (o graba la voz aquí).'),{shown:1});
+  if(!ref.codes){const y=new Int16Array(b64buf(','+ref.wav).slice(44)),f=new Float32Array(y.length);for(let i=0;i<y.length;i++)f[i]=y[i]/32768;ref.codes=await vlEncode(f,st,signal);vozSave(ref)}
+  const y=await vlSpeak(text,ref,st,signal);return wavEnc(y,24000)}
+async function vozRun(){const bar=$('#vozBar'),st=(t,f)=>{$('#vozSt').textContent=t;bar.hidden=f==null;if(f!=null)bar.firstElementChild.style.width=Math.round(f*100)+'%'},text=$('#vozTxt').value.trim(),ref=vozRef();if(VZ.ctl)return;
+  if(!ref)return st('Graba primero tu voz.');if(!text)return st('Escribe el texto.');
+  VZ.ctl=new AbortController();$('#vozGo').disabled=true;$('#vozStop').hidden=false;
+  try{const wav=vozMode()==='pc'?await vozPc(ref,text,st,VZ.ctl.signal):await vozDev(ref,text,st,VZ.ctl.signal);
+    st('Pasando a .mp3…',null);const mp3=await mp3Enc(wav);if(VZ.url)URL.revokeObjectURL(VZ.url);VZ.url=URL.createObjectURL(mp3);
+    $('#vozA').src=VZ.url;$('#vozDl').href=VZ.url;$('#vozOut').hidden=false;st('Listo.',null);$('#vozA').play().catch(()=>{})}
+  catch(e){const m=String(e&&e.message||e);st(e.name==='AbortError'||/abort/i.test(m)?'Parado.':e.shown?e.message:vozMode()==='pc'?netErr(e):/memory|OOM|allocate|RangeError/i.test(m)?'No hay memoria suficiente en este dispositivo para la voz. Prueba «En tu PC».':/fetch|network|Failed/i.test(m)?'No se pudo descargar el modelo de voz. Comprueba tu conexión.':'La voz ha fallado: '+m,null)}
   finally{VZ.ctl=null;$('#vozGo').disabled=false;$('#vozStop').hidden=true}}
 
-/* ---------- imágenes en este dispositivo: SD-Turbo (1 paso, 512×512) con ONNX Runtime Web y WebGPU ---------- */
-const SD={base:'https://huggingface.co/schmuell/sd-turbo-ort-web/resolve/main/',ortU:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.webgpu.min.mjs',cache:'chat-ia-imagen',mb:2580,ort:null,s:null,tok:null,ctl:null};
-const SD_FILES=[['text_encoder/model.onnx',681],['unet/model.onnx',1733],['vae_decoder/model.onnx',99]];
+/* ---------- imágenes en este dispositivo: SDXS-512 DreamShaper (1 paso, 512×512) con ONNX Runtime Web y WebGPU ---------- */
+const SD={base:'https://huggingface.co/blinkfy/CVClass-SDXS-ONNX/resolve/main/',ortU:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.webgpu.min.mjs',cache:'chat-ia-imagen-sdxs',mb:940,ort:null,s:null,tok:null,ctl:null};
+const SD_FILES=[['text_encoder/model.fp16.onnx',246],['unet/model.fp16.onnx',690],['vae_decoder/model.fp16.onnx',2.5]];
 /* tokenizador CLIP (BPE) para el modelo de imágenes */
-function clipTokMake(vocab,mergesTxt){const b2u={};let n=0;const bs=[];for(let i=33;i<=126;i++)bs.push(i);for(let i=161;i<=172;i++)bs.push(i);for(let i=174;i<=255;i++)bs.push(i);const cs=bs.slice();for(let b=0;b<256;b++)if(!bs.includes(b)){bs.push(b);cs.push(256+n++)}bs.forEach((b,i)=>b2u[b]=String.fromCharCode(cs[i]));
+function clipTokMake(vocab,mergesTxt,pad=0,bang=true){const b2u={};let n=0;const bs=[];for(let i=33;i<=126;i++)bs.push(i);for(let i=161;i<=172;i++)bs.push(i);for(let i=174;i<=255;i++)bs.push(i);const cs=bs.slice();for(let b=0;b<256;b++)if(!bs.includes(b)){bs.push(b);cs.push(256+n++)}bs.forEach((b,i)=>b2u[b]=String.fromCharCode(cs[i]));
   const ranks=new Map();mergesTxt.split('\n').slice(1).filter(l=>l.trim()).forEach((l,i)=>ranks.set(l.trim(),i));const cache=new Map(),enc=new TextEncoder();
   const bpe=tok=>{if(cache.has(tok))return cache.get(tok);let w=[...tok];if(!w.length)return[];w[w.length-1]+='</w>';
     for(;;){let best=null,br=Infinity;for(let i=0;i<w.length-1;i++){const r=ranks.get(w[i]+' '+w[i+1]);if(r!==undefined&&r<br){br=r;best=i}}if(best===null)break;const a=w[best],b=w[best+1],nw=[];for(let i=0;i<w.length;i++){if(i<w.length-1&&w[i]===a&&w[i+1]===b){nw.push(a+b);i++}else nw.push(w[i])}w=nw;if(w.length===1)break}
     cache.set(tok,w);return w};
   return text=>{const t=text.normalize('NFC').replace(/\s+/g,' ').trim().toLowerCase(),ids=[];
-    for(const m of t.matchAll(/!|<\|startoftext\|>|<\|endoftext\|>|'s|'t|'re|'ve|'m|'ll|'d|[\p{L}]+|[\p{N}]|[^\s\p{L}\p{N}]+/gu)){if(m[0]==='!'){ids.push(0);continue}const u=[...enc.encode(m[0])].map(b=>b2u[b]).join('');for(const p of bpe(u)){const id=vocab[p];if(id!==undefined)ids.push(id)}}
-    const out=[49406,...ids.slice(0,75),49407];while(out.length<77)out.push(0);return out}}
+    for(const m of t.matchAll(bang?/!|<\|startoftext\|>|<\|endoftext\|>|'s|'t|'re|'ve|'m|'ll|'d|[\p{L}]+|[\p{N}]|[^\s\p{L}\p{N}]+/gu:/<\|startoftext\|>|<\|endoftext\|>|'s|'t|'re|'ve|'m|'ll|'d|[\p{L}]+|[\p{N}]|[^\s\p{L}\p{N}]+/gu)){if(bang&&m[0]==='!'){ids.push(0);continue}const u=[...enc.encode(m[0])].map(b=>b2u[b]).join('');for(const p of bpe(u)){const id=vocab[p];if(id!==undefined)ids.push(id)}}
+    const out=[49406,...ids.slice(0,75),49407];while(out.length<77)out.push(pad);return out}}
 
-/* descarga con progreso; se guarda en el caché del navegador para no volver a bajarlo */
 async function sdFetch(path,prog,signal){const url=SD.base+path;let c=null;try{c=await caches.open(SD.cache)}catch(e){}
   if(c){const hit=await c.match(url);if(hit){prog(1);return new Uint8Array(await hit.arrayBuffer())}}
   const r=await fetch(url,{signal});if(!r.ok)throw Object.assign(new Error(`No se pudo descargar el modelo de imágenes (error ${r.status}).`),{shown:1});
-  const total=+r.headers.get('content-length')||0;let src=r;
-  if(c){const cl=r.clone();c.put(url,cl).catch(()=>{})}
-  if(!total||!src.body)return new Uint8Array(await src.arrayBuffer());
-  const out=new Uint8Array(total),rd=src.body.getReader();let got=0;for(;;){const{value,done}=await rd.read();if(done)break;if(got+value.length>out.length)throw new Error('Descarga incompleta');out.set(value,got);got+=value.length;prog(got/total)}
+  const total=+r.headers.get('content-length')||0;if(c)c.put(url,r.clone()).catch(()=>{});
+  if(!total||!r.body)return new Uint8Array(await r.arrayBuffer());
+  const out=new Uint8Array(total),rd=r.body.getReader();let got=0;for(;;){const{value,done}=await rd.read();if(done)break;if(got+value.length>out.length)throw new Error('Descarga incompleta');out.set(value,got);got+=value.length;prog(got/total)}
   return got===total?out:out.slice(0,got)}
 async function sdText(path){const url=SD.base+path;let c=null;try{c=await caches.open(SD.cache)}catch(e){}if(c){const h=await c.match(url);if(h)return h.text()}const r=await fetch(url);if(!r.ok)throw new Error('No se pudo descargar '+path);const t=await r.clone().text();if(c)c.put(url,r).catch(()=>{});return t}
-async function sdLoad(prog,signal){if(SD.s)return;
-  if(!navigator.gpu)throw Object.assign(new Error('Para crear imágenes en el dispositivo hace falta WebGPU: usa Chrome o Edge recientes.'),{shown:1});
-  const ad=await navigator.gpu.requestAdapter().catch(()=>null);if(!ad)throw Object.assign(new Error('Este dispositivo no deja usar la tarjeta gráfica (WebGPU) desde el navegador.'),{shown:1});
-  if(SD.f16!==false&&!ad.features.has('shader-f16'))throw Object.assign(new Error('La tarjeta gráfica de este dispositivo no admite el modelo de imágenes (le falta shader-f16).'),{shown:1});
-  prog('Preparando el modelo de imágenes…',null);
+async function sdCheck(){if(!navigator.gpu)throw Object.assign(new Error('Para crear imágenes hace falta WebGPU: usa Chrome o Edge recientes.'),{shown:1});
+  const ad=await navigator.gpu.requestAdapter().catch(()=>null);if(!ad)throw Object.assign(new Error('Este navegador no deja usar la tarjeta gráfica (WebGPU).'),{shown:1});
+  if(SD.f16!==false&&!ad.features.has('shader-f16'))throw Object.assign(new Error('La tarjeta gráfica de este dispositivo no sirve para el modelo de imágenes (no admite números de 16 bits).'),{shown:1})}
+async function sdLoad(prog,signal){if(SD.s)return;await sdCheck();prog('Preparando el modelo de imágenes…',null);
   if(!SD.ort)SD.ort=await import(SD.ortU);const ort=SD.ort;
-  if(!SD.tok){const[v,m]=await Promise.all([sdText('tokenizer/vocab.json'),sdText('tokenizer/merges.txt')]);SD.tok=clipTokMake(JSON.parse(v),m)}
+  if(!SD.tok){const[v,m]=await Promise.all([sdText('tokenizer/vocab.json'),sdText('tokenizer/merges.txt')]);SD.tok=clipTokMake(JSON.parse(v),m,49407,false)}
   const opt={executionProviders:['webgpu'],enableMemPattern:false,enableCpuMemArena:false,extra:{session:{disable_prepacking:'1',use_device_allocator_for_initializers:'1',use_ort_model_bytes_directly:'1',use_ort_model_bytes_for_initializers:'1'}}};
-  const FD=[{batch_size:1},{batch_size:1,num_channels:4,height:64,width:64,sequence_length:77},{batch_size:1,num_channels_latent:4,height_latent:64,width_latent:64}];
-  const total=SD_FILES.reduce((a,f)=>a+f[1],0);let done=0;const s={};
+  const FD=[{},{},{latent_height:64,latent_width:64}],total=SD_FILES.reduce((a,f)=>a+f[1],0);let done=0;const s={};
   for(let k=0;k<SD_FILES.length;k++){const[path,mb]=SD_FILES[k];
     const bytes=await sdFetch(path,f=>prog(f<1?`Descargando el modelo de imágenes: ${fmtMB((done+mb*f)*1e6)} de ${fmtMB(total*1e6)}. Solo la primera vez.`:'Cargando el modelo de imágenes…',(done+mb*f)/total),signal);
-    done+=mb;prog('Cargando el modelo de imágenes en la tarjeta gráfica…',done/total);
+    done+=mb;prog('Cargando el modelo de imágenes en la tarjeta gráfica…',null);
     s[path.split('/')[0]]=await ort.InferenceSession.create(bytes,{...opt,freeDimensionOverrides:FD[k]})}
   SD.s=s}
-function randn(){let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function randn(){let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())}
 async function sdGen(prompt,prog,signal){await sdLoad(prog,signal);const ort=SD.ort,S=SD.s,ids=SD.tok(prompt);prog('Creando la imagen…',null);
-  const te=await S.text_encoder.run({input_ids:new ort.Tensor('int32',Int32Array.from(ids),[1,77])});
+  const te=await S.text_encoder.run({input_ids:new ort.Tensor('int64',BigInt64Array.from(ids.map(BigInt)),[1,77])});
   const sig=14.6146,n=4*64*64,lat=new Float32Array(n),inS=new Float32Array(n),k=1/Math.sqrt(sig*sig+1);for(let i=0;i<n;i++){lat[i]=randn()*sig;inS[i]=lat[i]*k}
-  const u=await S.unet.run({sample:new ort.Tensor('float32',inS,[1,4,64,64]),timestep:new ort.Tensor('int64',BigInt64Array.from([999n]),[1]),encoder_hidden_states:te.last_hidden_state});
-  const eps=u.out_sample.data,z=new Float32Array(n);for(let i=0;i<n;i++)z[i]=(lat[i]-sig*eps[i])/0.18215;
+  const u=await S.unet.run({sample:new ort.Tensor('float32',inS,[1,4,64,64]),timestep:new ort.Tensor('float32',Float32Array.from([999]),[1]),encoder_hidden_states:te.last_hidden_state});
+  const eps=u.out_sample.data,z=new Float32Array(n);for(let i=0;i<n;i++)z[i]=lat[i]-sig*eps[i];
   const v=await S.vae_decoder.run({latent_sample:new ort.Tensor('float32',z,[1,4,64,64])}),px=v.sample.data,W=512,HW=W*W;
-  for(const t of[te.last_hidden_state,te.pooler_output,u.out_sample,v.sample])try{t&&t.dispose&&t.dispose()}catch(e){}
   const c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d'),im=x.createImageData(W,W);
-  for(let p=0;p<HW;p++)for(let ch=0;ch<3;ch++)im.data[p*4+ch]=Math.max(0,Math.min(255,Math.round((px[ch*HW+p]/2+.5)*255)));for(let p=0;p<HW;p++)im.data[p*4+3]=255;
+  for(let p=0;p<HW;p++){for(let ch=0;ch<3;ch++)im.data[p*4+ch]=Math.max(0,Math.min(255,Math.round((px[ch*HW+p]/2+.5)*255)));im.data[p*4+3]=255}
+  for(const t of Object.values(te).concat(Object.values(u),Object.values(v)))try{t.dispose&&t.dispose()}catch(e){}
   x.putImageData(im,0,0);return c.toDataURL('image/jpeg',.92)}
-/* SD-Turbo entiende sobre todo inglés: si hay un modelo del PC conectado, traduce la descripción */
-async function toEnglish(t,signal){if(!/[a-záéíóúñü]/i.test(t)||!/[áéíóúñ¿¡]|\b(el|la|los|las|un|una|de|del|con|en|y|que|por|para|al)\b/i.test(t))return t;
-  const model=$('#modelSel').value||SET.model||conn().model||'';if(!base()||isLocal(model))return t;
-  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000),fw=()=>ac.abort();signal.addEventListener('abort',fw);
-    try{const r=await fetch(base()+'/v1/chat/completions',{method:'POST',headers:headers(),signal:ac.signal,body:JSON.stringify({model,stream:true,temperature:.2,max_tokens:160,messages:[{role:'system',content:'Translate the user text into a short English image-generation prompt. Keep every detail. Reply with the prompt only, no quotes.'},{role:'user',content:t}],chat_template_kwargs:{enable_thinking:false}})});
-      if(!r.ok)return t;let out='';for await(const j of sseChunks(r)){const d=j.choices&&j.choices[0]&&(j.choices[0].delta||j.choices[0].message)||{};if(d.content)out+=d.content}
-      out=splitThink(out).main.replace(/^["'«]|["'»]$/g,'').trim();return out&&out.length<600?out:t}finally{clearTimeout(tm);signal.removeEventListener('abort',fw)}}
-  catch(e){if(signal.aborted)throw e;return t}}
-function imgOpen(p,auto){$('#imgP').value=p!=null?p:($('#imgP').value||inp.value.trim());$('#imgSt').textContent='';$('#imgBar').hidden=true;$('#imgD').showModal();if(auto&&$('#imgP').value.trim())imgRun()}
-$('#imgR').onclick=()=>{$('#addD').close();imgOpen(inp.value.trim()||null)};
-$('#imgStop').onclick=()=>{if(SD.ctl)SD.ctl.abort()};
-$('#imgGo').onclick=()=>imgRun();
-async function imgRun(){const p=$('#imgP').value.trim();if(!p){$('#imgSt').textContent='Describe la imagen.';return}if(SD.ctl)return;
-  SD.ctl=new AbortController();const sig=SD.ctl.signal;$('#imgGo').disabled=true;$('#imgStop').hidden=false;
-  const prog=(t,f)=>{$('#imgSt').textContent=t;$('#imgBar').hidden=f==null;if(f!=null)$('#imgBar i').style.width=Math.round(f*100)+'%'};
-  try{prog(base()?'Traduciendo la descripción…':'Preparando…',null);const en=await toEnglish(p,sig);if(sig.aborted)throw Object.assign(new Error('x'),{name:'AbortError'});
-    const url=await sdGen(en,prog,sig);
-    if(!CUR)CUR=newConv();CUR.messages.push({role:'assistant',content:'',gen:'img',images:[url],prompt:p,...(en!==p?{note:'Descripción usada: '+en}:{})});if(!CUR.title||CUR.title==='Nueva conversación')CUR.title='Imagen: '+p.slice(0,40);
-    await save();renderMsgs();renderSide();$('#imgD').close();if(inp.value.trim()===p){inp.value='';inp.dispatchEvent(new Event('input'))}}
-  catch(e){prog(e.name==='AbortError'?'Parado.':e.shown?e.message:/memory|OOM|allocate|RangeError/i.test(String(e&&e.message||e))?'No hay memoria suficiente para el modelo de imágenes en este dispositivo.':/fetch|network|Failed/i.test(String(e&&e.message||e))?'No se pudo descargar el modelo de imágenes. Comprueba tu conexión.':'El modelo de imágenes ha fallado: '+(e&&e.message||e),null)}
-  finally{SD.ctl=null;$('#imgGo').disabled=false;$('#imgStop').hidden=true}}
-async function sdCached(){try{const c=await caches.open(SD.cache);return!!(await c.match(SD.base+'unet/model.onnx'))}catch(e){return false}}
+/* el modelo entiende sobre todo inglés: si hay un modelo del PC conectado, traduce y mejora la descripción */
+async function toEnglish(t,signal){const es=/[áéíóúñ¿¡]|\b(el|la|los|las|un|una|unos|unas|de|del|con|en|y|que|por|para|al|muy|sobre)\b/i.test(t);
+  const model=$('#modelSel').value||SET.model||conn().model||'';if(!es||!base()||isLocal(model))return t;
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000),fw=()=>ac.abort();signal.addEventListener('abort',fw);
+  try{const r=await fetch(base()+'/v1/chat/completions',{method:'POST',headers:headers(),signal:ac.signal,body:JSON.stringify({model,stream:true,temperature:.2,max_tokens:160,messages:[{role:'system',content:'Translate the user text into a short English prompt for an image generator. Keep every detail and the style; add nothing else. Reply with the prompt only, no quotes.'},{role:'user',content:t}],chat_template_kwargs:{enable_thinking:false}})});
+    if(!r.ok)return t;let out='';for await(const j of sseChunks(r)){const d=j.choices&&j.choices[0]&&(j.choices[0].delta||j.choices[0].message)||{};if(d.content)out+=d.content}
+    out=splitThink(out).main.replace(/^["'«]|["'»]$/g,'').trim();return out&&out.length<600?out:t}
+  catch(e){if(signal.aborted)throw e;return t}finally{clearTimeout(tm);signal.removeEventListener('abort',fw)}}
+/* modo imagen: lo que se envía se convierte en una imagen. También vale escribir «crea una imagen de…» o «/imagen …» */
+let IMGMODE=false;
+function imgModeSync(){$('#imgChip').hidden=!IMGMODE;inp.placeholder=IMGMODE?'Describe la imagen que quieres…':(CUR&&CUR.hw?'Sube el PDF o la foto de los ejercicios (o escríbelos)…':'Escribe un mensaje…');if(!CUR||!CUR.messages.length)renderMsgs()}
+function imgMode(on){IMGMODE=on;imgModeSync();if(on)inp.focus()}
+$('#imgChip').onclick=()=>imgMode(false);
+$('#imgR').onclick=()=>{$('#addD').close();imgMode(!IMGMODE)};
+const imgClean=x=>x.replace(/^(?:una?\s+|otra\s+)?(?:imagen|foto(?:graf[ií]a)?|dibujo|ilustraci[oó]n)\b\s*(?:de|del|con|sobre|que|:)?\s*/i,'').trim()||null;
+function imgIntent(t){let m=/^\s*\/imagen\b\s*/i.exec(t);if(m)return t.slice(m[0].length).trim()||null;
+  m=/^\s*(?:por favor,?\s*)?(?:dib[uú]ja(?:me)?|p[ií]nta(?:me)?)\s+(.+)/i.exec(t);if(m)return imgClean(m[1]);
+  m=/^\s*(?:por favor,?\s*)?(?:cr[eé]a(?:me)?|gen[eé]ra(?:me)?|haz(?:me)?|dise[ñn]a(?:me)?|quiero)\s+((?:una?\s+|otra\s+)?(?:imagen|foto(?:graf[ií]a)?|dibujo|ilustraci[oó]n|retrato|fondo de pantalla|logo(?:tipo)?|p[oó]ster|cartel)\b.*)/i.exec(t);return m?imgClean(m[1]):null}
+async function imageFlow(t,desc){if(!CUR)CUR=newConv();CUR.messages.push({role:'user',content:t,img:1});if(CUR.title==='Nueva conversación')CUR.title='Imagen: '+desc.slice(0,50);
+  const msg={role:'assistant',content:'',gen:'img',prompt:desc,images:[]};CUR.messages.push(msg);inp.value='';autosize();await save();renderMsgs();await imgGen(msg)}
+async function imgGen(msg){if(BUSY)return;const ac=new AbortController();BUSY={msg,ac};updSend();delete msg.error;delete msg.note;renderMsgs();
+  const prog=(t,f)=>{msg.loading={t,p:f==null?null:f};renderLive()};
+  try{prog(base()?'Preparando la descripción…':'Preparando…',null);if(!msg.en)msg.en=await toEnglish(msg.prompt,ac.signal);
+    const url=await sdGen(msg.en,prog,ac.signal);msg.images.push(url);if(msg.images.length>4)msg.images.shift()}
+  catch(e){const m=String(e&&e.message||e);msg.error=e.name==='AbortError'||/abort/i.test(m)?'Parado.':e.shown?e.message:/memory|OOM|allocate|RangeError/i.test(m)?'No hay memoria suficiente para el modelo de imágenes en este dispositivo.':/fetch|network|Failed/i.test(m)?'No se pudo descargar el modelo de imágenes. Comprueba tu conexión.':'El modelo de imágenes ha fallado: '+m}
+  finally{delete msg.loading;BUSY=null;updSend();await save();renderMsgs();renderSide()}}
+try{caches.delete('chat-ia-imagen')}catch(e){} // el modelo de imágenes anterior (SD-Turbo, 2,5 GB) ya no se usa
+async function sdCached(){try{const c=await caches.open(SD.cache);return!!(await c.match(SD.base+'unet/model.fp16.onnx'))}catch(e){return false}}
 function stopGen(){if(BUSY){BUSY.ac.abort()}}
 async function generate(){if(BUSY)return;const msg={role:'assistant',content:'',reasoning:'',tools:[],rounds:[],...(CUR.hw?{hw:1}:{})};CUR.messages.push(msg);const ac=new AbortController();BUSY={msg,ac};updSend();renderMsgs();
   const model=$('#modelSel').value||SET.model||conn().model||'';
@@ -868,10 +985,12 @@ async function autoTitle(){/* título corto con la primera pregunta (sin gastar 
 
 /* ---------- ajustes: pantalla ---------- */
 async function localScan(){try{await wlLib();const es=await newWl().cacheManager.list();LOC.cached=new Set(LOCALM.filter(m=>es.some(e=>(e.metadata&&e.metadata.originalURL||e.name).includes(m.file))).map(m=>m.file));fillModels();renderLoc()}catch(e){}}
-function renderLoc(){const el=$('#locList');if(!el)return;sdCached().then(h=>{const r=$('#sdRow');if(r)r.innerHTML=`<span class="rb"><span class="lb">SD-Turbo (imágenes) <span class="val">${fmtMB(SD.mb*1e6)}</span><small>Crea imágenes de 512×512 desde el menú +. Necesita WebGPU y unos 3,5 GB de memoria.</small></span>${h?'<button class="btn sm dng" data-sddel="1">Borrar</button>':'<button class="btn sm" data-sdnew="1">Crear</button>'}</span>`});el.innerHTML='<div class="rw" id="sdRow"></div>'+LOCALM.map(m=>`<div class="rw"><span class="rb"><span class="lb">${esc(m.name)} <span class="val">${fmtMB(m.mb*1e6)}</span><small>${esc(m.desc)}. Necesita ${esc(m.ram)}.</small></span>${LOC.cached.has(m.file)?`<button class="btn sm dng" data-ldel="${m.id}">Borrar</button>`:`<button class="btn sm" data-luse="${m.id}">Usar</button>`}</span></div>`).join('')}
+function renderLoc(){const el=$('#locList');if(!el)return;sdCached().then(h=>{const r=$('#sdRow');if(r)r.innerHTML=`<span class="rb"><span class="lb">Imágenes (SDXS DreamShaper) <span class="val">${fmtMB(SD.mb*1e6)}</span><small>Crea imágenes de 512×512 en un segundo. Necesita WebGPU y unos 1,5 GB de memoria.</small></span>${h?'<button class="btn sm dng" data-sddel="1">Borrar</button>':'<button class="btn sm" data-sdnew="1">Crear</button>'}</span>`});vlCached().then(h=>{const r=$('#vlRow');if(r)r.innerHTML=`<span class="rb"><span class="lb">Voz (NeuTTS Nano Spanish) <span class="val">${fmtMB(VL.sayMb()*1e6)}</span><small>Audio con tu voz sin PC. Para aprender una voz nueva descarga otros ${VL.encMb} MB una vez.</small></span>${h?'<button class="btn sm dng" data-vldel="1">Borrar</button>':'<button class="btn sm" data-vlnew="1">Probar</button>'}</span>`});el.innerHTML='<div class="rw" id="sdRow"></div><div class="rw" id="vlRow"></div>'+LOCALM.map(m=>`<div class="rw"><span class="rb"><span class="lb">${esc(m.name)} <span class="val">${fmtMB(m.mb*1e6)}</span><small>${esc(m.desc)}. Necesita ${esc(m.ram)}.</small></span>${LOC.cached.has(m.file)?`<button class="btn sm dng" data-ldel="${m.id}">Borrar</button>`:`<button class="btn sm" data-luse="${m.id}">Usar</button>`}</span></div>`).join('')}
 $('#locList').addEventListener('click',async e=>{const d=e.target.closest('[data-ldel]'),u=e.target.closest('[data-luse]');
-  if(e.target.closest('[data-sdnew]')){$('#setD').close();imgOpen(null);return}
-  if(e.target.closest('[data-sddel]')){if(!await ask('Borrar modelo',`¿Borrar SD-Turbo de este dispositivo? Libera ${fmtMB(SD.mb*1e6)}.`))return;SD.s=null;try{await caches.delete(SD.cache)}catch(_){}renderLoc();toast('SD-Turbo borrado');return}
+  if(e.target.closest('[data-sdnew]')){$('#setD').close();imgMode(true);return}
+  if(e.target.closest('[data-vlnew]')){$('#setD').close();SET.vozMode='dev';saveSet();vozOpen(null);return}
+  if(e.target.closest('[data-vldel]')){if(!await ask('Borrar modelo',`¿Borrar la voz de este dispositivo? Libera unos ${fmtMB((VL.sayMb()+VL.encMb)*1e6)}.`))return;await vlFree();try{if(VL.wlLib)await new VL.wlLib.Wllama(VL.wlCdn).cacheManager.clear()}catch(_){}renderLoc();toast('Voz borrada');return}
+  if(e.target.closest('[data-sddel]')){if(!await ask('Borrar modelo',`¿Borrar el modelo de imágenes de este dispositivo? Libera ${fmtMB(SD.mb*1e6)}.`))return;SD.s=null;try{await caches.delete(SD.cache)}catch(_){}renderLoc();toast('Modelo de imágenes borrado');return}
   if(u){$('#modelSel').value=u.dataset.luse;SET.model=u.dataset.luse;saveSet();pillSync();$('#setD').close();toast('Listo. La primera respuesta descarga el modelo.');return}
   if(d){const L=LOCALM.find(m=>m.id===d.dataset.ldel);if(!await ask('Borrar modelo',`¿Borrar ${L.name} de este dispositivo? Libera ${fmtMB(L.mb*1e6)}.`))return;
     if(LOC.id===L.id&&LOC.w){try{await LOC.w.exit()}catch(_){}LOC.w=null;LOC.id=null}

@@ -50,11 +50,14 @@ Funcionan con [wllama](https://github.com/ngxson/wllama) (llama.cpp en WebAssemb
 
 ## Crear imágenes
 
-En el menú **+**, «Crear imagen»: describe la imagen y se crea en el propio dispositivo con [SD-Turbo](https://huggingface.co/stabilityai/sd-turbo) (un solo paso, 512×512) y [ONNX Runtime Web](https://onnxruntime.ai/). La primera vez descarga 2,5 GB ([schmuell/sd-turbo-ort-web](https://huggingface.co/schmuell/sd-turbo-ort-web)), que se guardan en el navegador. Necesita WebGPU con números de 16 bits (Chrome o Edge recientes, en PC o en móviles Android modernos) y unos 3,5 GB de memoria. SD-Turbo entiende sobre todo inglés: si tienes tu IA del PC conectada, la descripción se traduce sola antes. La imagen queda en la conversación y se puede descargar.
+Toca «Crear una imagen» (o el menú **+** → «Crear imagen»), describe lo que quieres y envía. También vale escribir directamente «crea una imagen de…», «dibújame…» o «/imagen …». La imagen se crea en el propio dispositivo con [SDXS-512 DreamShaper](https://huggingface.co/IDKiro/sdxs-512-dreamshaper) (un solo paso, 512×512) y [ONNX Runtime Web](https://onnxruntime.ai/), queda en la conversación y se puede ampliar, descargar o repetir. La primera vez descarga 940 MB ([blinkfy/CVClass-SDXS-ONNX](https://huggingface.co/blinkfy/CVClass-SDXS-ONNX)), que se guardan en el navegador. Necesita WebGPU con números de 16 bits (Chrome o Edge recientes, en PC o en móviles Android modernos) y unos 1,5 GB de memoria. El modelo entiende sobre todo inglés: si tienes tu IA del PC conectada, la descripción se traduce sola antes.
 
 ## Audio con tu voz
 
-En el menú **+**, «Audio con tu voz», o con el botón del altavoz debajo de cada respuesta: eliges una vez un audio en el que hables (3 a 15 segundos; se guarda en el navegador) y se crea un .mp3 del texto con tu voz. Usa NeuTTS Nano Spanish en tu PC, a través del mismo servidor que la IA (`/scrito/voz`, el de «Iniciar IA para Scrito.bat»): la primera vez instala Python y NeuTTS solo y pide un token de lectura de Hugging Face, que se guarda solo en el PC.
+En el menú **+**, «Audio con tu voz», o con el botón del altavoz debajo de cada respuesta. Graba tu voz ahí mismo leyendo la frase que aparece (o sube un audio y escribe lo que dices en él); se guarda en el navegador. Luego escribe el texto y sale un .mp3 con tu voz. Se puede crear:
+
+- **En este dispositivo**, sin PC: [NeuTTS Nano Spanish](https://huggingface.co/mradermacher/neutts-nano-spanish-GGUF) (253 MB, con [wllama](https://github.com/ngxson/wllama)), el decodificador de NeuCodec ([135 MB](https://huggingface.co/danyalmalik/NeuTTS-Air-ONNX-WebGPU)) y [eSpeak NG](https://github.com/espeak-ng/espeak-ng) para los fonemas. Para aprender una voz nueva descarga una vez el codificador de NeuCodec en int8 (550 MB, en `modelos/neucodec-enc`), que se usa solo ese momento. Menos de 2 GB de memoria.
+- **En tu PC**, con NeuTTS a través del mismo servidor que la IA (`/scrito/voz`, el de «Iniciar IA para Scrito.bat»): la primera vez instala Python y NeuTTS solo y pide un token de lectura de Hugging Face, que se guarda solo en el PC.
 
 ## Diseño
 

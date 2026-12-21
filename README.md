@@ -34,6 +34,28 @@ Por seguridad, los servidores MCP solo se pueden añadir o cambiar desde el prop
 
 Para publicarla: Settings → Pages → «Deploy from a branch» → `main` y `/ (root)`.
 
+## Modelos en este dispositivo
+
+Además de tu IA del PC, el chat puede usar un modelo pequeño que funciona dentro del propio navegador, sin PC y, tras descargarlo una vez, sin internet. Se eligen en el selector de modelo, en «En este dispositivo»:
+
+| Modelo | Descarga | RAM | |
+|---|---|---|---|
+| Qwen3 4B | 2,5 GB | unos 3,3 GB | el más listo de solo texto (más lento) |
+| Qwen3.5 2B | 1,3 GB (+0,7 GB la primera vez que mandas una foto) | unos 2 GB (2,5 GB con fotos) | el más listo para todo y lee fotos |
+| Qwen2.5 1.5B | 1,1 GB | unos 1,6 GB | equilibrado |
+| Qwen2.5 Math 1.5B | 1,0 GB | unos 1,5 GB | matemáticas paso a paso, rápido (suele explicar en inglés) |
+| DeepScaleR 1.5B | 1,1 GB | unos 1,6 GB | matemáticas difíciles: piensa antes de responder, más lento |
+
+Funcionan con [wllama](https://github.com/ngxson/wllama) (llama.cpp en WebAssembly): usan la GPU con WebGPU (Chrome, Edge, Safari reciente) y, si no hay, el procesador. Los modelos se guardan en el navegador; en Ajustes se pueden borrar. No usan herramientas (buscar en internet, MCP): eso necesita tu PC. Todos necesitan menos de 4 GB de RAM.
+
+## Crear imágenes
+
+En el menú **+**, «Crear imagen»: describe la imagen y se crea en el propio dispositivo con [SD-Turbo](https://huggingface.co/stabilityai/sd-turbo) (un solo paso, 512×512) y [ONNX Runtime Web](https://onnxruntime.ai/). La primera vez descarga 2,5 GB ([schmuell/sd-turbo-ort-web](https://huggingface.co/schmuell/sd-turbo-ort-web)), que se guardan en el navegador. Necesita WebGPU con números de 16 bits (Chrome o Edge recientes, en PC o en móviles Android modernos) y unos 3,5 GB de memoria. SD-Turbo entiende sobre todo inglés: si tienes tu IA del PC conectada, la descripción se traduce sola antes. La imagen queda en la conversación y se puede descargar.
+
+## Audio con tu voz
+
+En el menú **+**, «Audio con tu voz», o con el botón del altavoz debajo de cada respuesta: eliges una vez un audio en el que hables (3 a 15 segundos; se guarda en el navegador) y se crea un .mp3 del texto con tu voz. Usa NeuTTS Nano Spanish en tu PC, a través del mismo servidor que la IA (`/scrito/voz`, el de «Iniciar IA para Scrito.bat»): la primera vez instala Python y NeuTTS solo y pide un token de lectura de Hugging Face, que se guarda solo en el PC.
+
 ## Diseño
 
 La interfaz copia el diseño de [Llama Chat](https://github.com/ggml-org/llama.cpp/tree/master/ui/apps/chat), el chat de llama.cpp (licencia MIT): barra lateral, caja de mensaje de cristal mate, hojas de ajustes y los mismos colores en claro y oscuro. Usa sus letras Llama Sans y Llama Mono (basadas en Geist, licencia SIL OFL; ver `fonts/OFL.txt`).
